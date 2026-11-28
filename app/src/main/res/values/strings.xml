@@ -188,4 +188,18 @@
     <string name="dualar_baslik">Dualar</string>
     <string name="dualar_tumu">Tüm dualar</string>
     <string name="dualar_dinle">Duayı dinle (Türkçe okunuşu ve varsa dua anlamı)</string>
+    <string name="hadis_baslik">Hadis-i Şerifler</string>
+    <string name="hadis_alt">Yalnızca sahih kaynaklardan, kaynağı ve derecesiyle.</string>
+    <string name="hadis_onay_bekliyor">İçerik ilahiyatçı kontrolü bekliyor; yayın ve paylaşım kapalı.</string>
+    <string name="hadis_ara_etiket">Hadislerde ara</string>
+    <string name="hadis_ara">Konu, kelime veya kaynak ara</string>
+    <string name="hadis_tumu">Tümü</string>
+    <string name="hadis_gunun">GÜNÜN HADİSİ</string>
+    <string name="hadis_dinle">Sesli dinle</string>
+    <string name="hadis_paylas">Paylaş</string>
+    <string name="hadis_satir_dinle">Hadisi sesli dinle</string>
+    <string name="hadis_liste">Tüm hadisler</string>
+    <string name="hadis_konu_liste">%1$s hadisleri</string>
+    <string name="hadis_sonuc_yok">Aramanıza uygun hadis bulunamadı.</string>
+    <string name="hadis_alinti">“%1$s”</string>
 </resources>
