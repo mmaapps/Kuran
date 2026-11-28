@@ -11,6 +11,9 @@ import com.atasoyyazilim.kurankerim.ui.ekranlar.ElifBaEkrani
 import com.atasoyyazilim.kurankerim.ui.ekranlar.DualarEkrani
 import com.atasoyyazilim.kurankerim.ui.ekranlar.HadisEkrani
 import com.atasoyyazilim.kurankerim.ui.ekranlar.IlmihalEkrani
+import com.atasoyyazilim.kurankerim.ui.ekranlar.HatimEkrani
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -32,6 +35,9 @@ fun GezinmeGrafigi(navController: NavHostController = rememberNavController(), g
             navController.navigate(Ekran.EZAN_ANI.rota){launchSingleTop=true}
     }
     NavHost(navController = navController, startDestination = Ekran.ANA.rota) {
+        composable("mushaf/sayfa/{sayfa}",arguments=listOf(navArgument("sayfa"){type=NavType.IntType})){giris->
+            MushafEkrani(geri={navController.popBackStack()},hedefSayfa=giris.arguments?.getInt("sayfa"))
+        }
         Ekran.entries.forEach { ekran ->
             composable(ekran.rota) {
                 if (ekran == Ekran.ANA) {
@@ -61,6 +67,8 @@ fun GezinmeGrafigi(navController: NavHostController = rememberNavController(), g
                     HadisEkrani(git={hedef->navController.navigate(hedef.rota){launchSingleTop=true}})
                 } else if(ekran==Ekran.ILMIHAL) {
                     IlmihalEkrani(geri={navController.popBackStack()},esma={navController.navigate(Ekran.ESMA.rota){launchSingleTop=true}})
+                } else if(ekran==Ekran.HATIM) {
+                    HatimEkrani(geri={navController.popBackStack()},ac={n->navController.navigate("mushaf/sayfa/$n"){launchSingleTop=true}})
                 } else TasarimBekleyenEkran(
                     ekran = ekran,
                     guncellemeKontrol = guncellemeKontrol,

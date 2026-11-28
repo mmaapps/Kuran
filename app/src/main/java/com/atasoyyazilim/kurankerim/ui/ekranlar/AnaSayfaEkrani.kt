@@ -133,6 +133,7 @@ fun AnaSayfaEkrani(git: (Ekran) -> Unit) {
     val r = LocalTemaRenkleri.current
     val depo = remember(c) { KaldigimYer(c.applicationContext) }
     val konum by depo.mushaf.collectAsState(initial = MushafKonumu())
+    val hatim by depo.hatim.collectAsState(initial = com.atasoyyazilim.kurankerim.data.HatimDurumu())
     val sure = remember(c, konum.sure) { sureAdi(c, konum.sure) }
     val simdi by produceState(Instant.now()) {
         while (true) { value = Instant.now(); delay(1000) }
@@ -214,8 +215,7 @@ fun AnaSayfaEkrani(git: (Ekran) -> Unit) {
                             fontWeight=FontWeight.ExtraBold,letterSpacing=1.15.sp,color=r.altinMetin)
                         Row(Modifier.heightIn(min=44.dp).clickable(role=Role.Button){git(Ekran.HATIM)},
                             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                            // Hatim takibi henüz uygulanmadı: tasarımdaki örnek %14 gösterilmez.
-                            AnaYazi(stringResource(R.string.ana_hatim),12.5f,r.aktif,FontWeight.ExtraBold)
+                            AnaYazi(stringResource(R.string.hatim_ana,hatim.yuzde),12.5f,r.aktif,FontWeight.ExtraBold)
                             Icon(ok,null,tint=r.aktif,modifier=Modifier.size(14.dp))
                         }
                     }

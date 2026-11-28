@@ -73,13 +73,15 @@ private fun arapRakam(n:Int)=n.toString().map { "٠١٢٣٤٥٦٧٨٩"[it-'0'] }
 private fun KuranSure.etiket()=latinAd
 
 @Composable
-fun MushafEkrani(geri:()->Unit) {
+fun MushafEkrani(geri:()->Unit,hedefSayfa:Int?=null) {
     val c=LocalContext.current.applicationContext
     val depo=remember(c){KaldigimYer(c)}
-    val yuklenen by produceState<YuklenenMushaf?>(null,c) {
+    val yuklenen by produceState<YuklenenMushaf?>(null,c,hedefSayfa) {
         value=withContext(Dispatchers.IO) {
             val kaynak=IcerikDeposu(c)
-            YuklenenMushaf(kaynak.mushaf(),depo.mushaf.first(),kaynak.harfler())
+            val v=kaynak.mushaf()
+            val k=hedefSayfa?.let{v?.sayfa(it)}?.let{p->val a=p.ayetler.first();MushafKonumu(p.no,a.sure,a.no)}?:depo.mushaf.first()
+            YuklenenMushaf(v,k,kaynak.harfler())
         }
     }
     val y=yuklenen
@@ -131,6 +133,21 @@ private fun MushafOkuma(veri:MushafVerisi,ilk:MushafKonumu,harfler:List<Harf>,de
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
+    val hatim by depo.hatim.collectAsState(initial=HatimDurumu())
+    var isaret by remember{mutableStateOf<Int?>(null)}
+    isaret?.let{n->
+        val okundu=n in hatim.okunan
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest={isaret=null},
+            title={Text(stringResource(R.string.hatim_sayfa_onay,n))},
+            text={Text(stringResource(if(okundu)R.string.hatim_sayfa_kaldir_aciklama else R.string.hatim_sayfa_okundu_aciklama))},
+            confirmButton={androidx.compose.material3.TextButton(onClick={
+                isaret=null
+                scope.launch{withContext(NonCancellable){depo.hatimSayfaIsaretle(n,!okundu)}}
+            }){Text(stringResource(if(okundu)R.string.hatim_isareti_kaldir else R.string.hatim_okundu))}},
+            dismissButton={androidx.compose.material3.TextButton(onClick={isaret=null}){Text(stringResource(R.string.kapat))}}
+        )
+    }
     val imler by depo.mushafYerImleri.collectAsState(initial=emptySet())
     val boyut by depo.mushafYaziBoyutu.collectAsState(initial=28)
     val kayitli=sayfa.no.toString() in imler
@@ -142,7 +159,8 @@ private fun MushafOkuma(veri:MushafVerisi,ilk:MushafKonumu,harfler:List<Harf>,de
             Box(Modifier.size(44.dp).clickable(role=Role.Button,onClick=geri),contentAlignment=Alignment.Center) {
                 Icon(GeriIkon,stringResource(R.string.mushaf_geri),tint=r.baslik)
             }
-            Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
+            val hatimEtiket=stringResource(R.string.hatim_sayfa_etiket,sayfa.no)
+            Column(Modifier.weight(1f).heightIn(min=44.dp).clickable(role=Role.Button){isaret=sayfa.no}.semantics{contentDescription=hatimEtiket},horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
                 Text(stringResource(R.string.mushaf_sure,sureAdi),fontFamily=Manrope,fontSize=15.sp,
                     fontWeight=FontWeight.ExtraBold,color=r.baslik,textAlign=TextAlign.Center,maxLines=1)
                 Text(stringResource(R.string.mushaf_cuz_sayfa,sayfa.cuz,sayfa.no),fontFamily=Manrope,

@@ -28,6 +28,8 @@ data class TilavetKonumu(val sure: Int = 1, val ayet: Int = 1, val ms: Long = 0L
 class KaldigimYer(private val context: Context) {
 
     private object Anahtar {
+        val hatimOkunan = stringSetPreferencesKey("hatim_okunan_sayfalar")
+        val hatimHedef = intPreferencesKey("hatim_gunluk_hedef")
         val mushafIm = stringSetPreferencesKey("mushaf_yer_imleri")
         val mushafBoyut = intPreferencesKey("mushaf_yazi_boyutu")
         val mushafSayfa = intPreferencesKey("mushaf_sayfa")
@@ -44,6 +46,25 @@ class KaldigimYer(private val context: Context) {
             sure = p[Anahtar.mushafSure] ?: 1,
             ayet = p[Anahtar.mushafAyet] ?: 1
         )
+    }
+
+    val hatim: Flow<HatimDurumu> = context.kaldigimYerDeposu.data.map { p ->
+        HatimDurumu.oku(p[Anahtar.hatimOkunan] ?: emptySet(),p[Anahtar.hatimHedef] ?: 5)
+    }
+
+    suspend fun hatimHedefKaydet(hedef:Int) {
+        require(hedef in HatimDurumu.HEDEFLER)
+        context.kaldigimYerDeposu.edit{it[Anahtar.hatimHedef]=hedef}
+    }
+
+    /** Sadece kullanıcı açıkça işaretlediğinde; sayfa ziyareti okuma kabul edilmez. */
+    suspend fun hatimSayfaIsaretle(sayfa:Int,okundu:Boolean){
+        require(sayfa in 1..604)
+        context.kaldigimYerDeposu.edit{
+            val once=it[Anahtar.hatimOkunan]?:emptySet()
+            val id=sayfa.toString()
+            it[Anahtar.hatimOkunan]=if(okundu)once+id else once-id
+        }
     }
 
     val mushafYerImleri: Flow<Set<String>> = context.kaldigimYerDeposu.data.map { it[Anahtar.mushafIm] ?: emptySet() }
