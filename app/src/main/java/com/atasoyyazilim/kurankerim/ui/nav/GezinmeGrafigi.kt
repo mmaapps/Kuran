@@ -10,6 +10,7 @@ import com.atasoyyazilim.kurankerim.ui.ekranlar.EsmaEkrani
 import com.atasoyyazilim.kurankerim.ui.ekranlar.ElifBaEkrani
 import com.atasoyyazilim.kurankerim.ui.ekranlar.DualarEkrani
 import com.atasoyyazilim.kurankerim.ui.ekranlar.HadisEkrani
+import com.atasoyyazilim.kurankerim.ui.ekranlar.IlmihalEkrani
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -58,6 +59,8 @@ fun GezinmeGrafigi(navController: NavHostController = rememberNavController(), g
                     DualarEkrani(geri={navController.popBackStack()})
                 } else if(ekran==Ekran.HADIS) {
                     HadisEkrani(git={hedef->navController.navigate(hedef.rota){launchSingleTop=true}})
+                } else if(ekran==Ekran.ILMIHAL) {
+                    IlmihalEkrani(geri={navController.popBackStack()},esma={navController.navigate(Ekran.ESMA.rota){launchSingleTop=true}})
                 } else TasarimBekleyenEkran(
                     ekran = ekran,
                     guncellemeKontrol = guncellemeKontrol,

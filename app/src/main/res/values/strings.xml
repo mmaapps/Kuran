@@ -202,4 +202,13 @@
     <string name="hadis_konu_liste">%1$s hadisleri</string>
     <string name="hadis_sonuc_yok">Aramanıza uygun hadis bulunamadı.</string>
     <string name="hadis_alinti">“%1$s”</string>
+    <string name="ilmihal_ust">TEMEL BİLGİLER KİTABI</string>
+    <string name="ilmihal_baslik">İslam\'ı Öğrenelim</string>
+    <string name="ilmihal_ilerleme">%1$d / %2$d bölüm</string>
+    <string name="ilmihal_diger">Diğer bölümler</string>
+    <string name="ilmihal_dinle">Sesli dinle</string>
+    <string name="ilmihal_aciklama">Açıklamasını oku</string>
+    <string name="ilmihal_aciklama_yok">Açıklama içeriği henüz hazırlanmadı.</string>
+    <string name="ilmihal_acik">Açık</string>
+    <string name="ilmihal_kapali">Kapalı</string>
 </resources>
