@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.atasoyyazilim.kurankerim.ui.theme.TemaSecimi
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -28,6 +30,7 @@ data class TilavetKonumu(val sure: Int = 1, val ayet: Int = 1, val ms: Long = 0L
 class KaldigimYer(private val context: Context) {
 
     private object Anahtar {
+        val tema=stringPreferencesKey("tema_secimi")
         val hatimOkunan = stringSetPreferencesKey("hatim_okunan_sayfalar")
         val hatimHedef = intPreferencesKey("hatim_gunluk_hedef")
         val mushafIm = stringSetPreferencesKey("mushaf_yer_imleri")
@@ -39,6 +42,11 @@ class KaldigimYer(private val context: Context) {
         val tilavetAyet = intPreferencesKey("tilavet_ayet")
         val tilavetMs = longPreferencesKey("tilavet_ms")
     }
+
+    val tema:Flow<TemaSecimi> = context.kaldigimYerDeposu.data.map { p ->
+        runCatching{TemaSecimi.valueOf(p[Anahtar.tema] ?: "OTOMATIK")}.getOrDefault(TemaSecimi.OTOMATIK)
+    }
+    suspend fun temaKaydet(secim:TemaSecimi){context.kaldigimYerDeposu.edit{it[Anahtar.tema]=secim.name}}
 
     val mushaf: Flow<MushafKonumu> = context.kaldigimYerDeposu.data.map { p ->
         MushafKonumu(

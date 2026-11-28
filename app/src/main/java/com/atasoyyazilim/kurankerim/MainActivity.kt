@@ -3,6 +3,11 @@ package com.atasoyyazilim.kurankerim
 import android.os.Bundle
 import android.content.Intent
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import com.atasoyyazilim.kurankerim.data.KaldigimYer
+import com.atasoyyazilim.kurankerim.ui.theme.TemaSecimi
 import com.atasoyyazilim.kurankerim.ses.EzanServisi
 import com.atasoyyazilim.kurankerim.vakit.KonumIzleme
 import androidx.activity.ComponentActivity
@@ -25,8 +30,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if(intent.action==EzanServisi.EYLEM_AC)ezanAcIstegi.longValue++
         setContent {
-            // TODO(Ayarlar.dc.html): tema seçimi DataStore'dan okunacak (Açık / Gece / Otomatik)
-            KuranTema {
+            val depo=remember{KaldigimYer(applicationContext)}
+            val tema by depo.tema.collectAsState(initial=TemaSecimi.OTOMATIK)
+            KuranTema(secim=tema) {
                 KonumIzleme()
                 GuncellemeKontrolu { kontrol -> GezinmeGrafigi(guncellemeKontrol = kontrol, ezanAcIstegi=ezanAcIstegi.longValue) }
             }

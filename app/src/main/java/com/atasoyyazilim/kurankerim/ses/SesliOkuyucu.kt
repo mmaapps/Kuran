@@ -3,6 +3,7 @@ package com.atasoyyazilim.kurankerim.ses
 import android.content.Context
 import android.speech.tts.TextToSpeech
 import java.util.Locale
+import com.atasoyyazilim.kurankerim.data.SesAyarlari
 
 /**
  * Hadis, ilmihal, dua anlamı ve abdest/namaz "Sesli anlat" için Türkçe sesli okuma.
@@ -17,6 +18,7 @@ class SesliOkuyucu(context: Context, private val hazir: (turkceVar: Boolean) -> 
     var turkceVar: Boolean = false
         private set
 
+    private val uygulama=context.applicationContext
     private val tts = TextToSpeech(context.applicationContext, this)
 
     override fun onInit(durum: Int) {
@@ -30,11 +32,11 @@ class SesliOkuyucu(context: Context, private val hazir: (turkceVar: Boolean) -> 
     }
 
     fun oku(metin: String, kimlik: String = "okuma") {
-        if (turkceVar) tts.speak(metin, TextToSpeech.QUEUE_FLUSH, null, kimlik)
+        if (turkceVar) { tts.setSpeechRate(SesAyarlari.hiz(uygulama)); tts.speak(metin, TextToSpeech.QUEUE_FLUSH, null, kimlik) }
     }
 
     fun siraya(metin: String, kimlik: String) {
-        if (turkceVar) tts.speak(metin, TextToSpeech.QUEUE_ADD, null, kimlik)
+        if (turkceVar) { tts.setSpeechRate(SesAyarlari.hiz(uygulama)); tts.speak(metin, TextToSpeech.QUEUE_ADD, null, kimlik) }
     }
 
     fun hiz(oran: Float) {
