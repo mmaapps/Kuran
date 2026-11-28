@@ -27,6 +27,8 @@ object Bildirimler {
     const val KANAL_EZAN = "ezan"
     const val KANAL_HATIRLATMA = "hatirlatma"
     const val KANAL_GERI_SAYIM = "geri_sayim"
+    const val KANAL_KAZA = "kaza_hatirlatma"
+    const val ID_KAZA = 14
 
     const val ID_EZAN = 1
     const val ID_HATIRLATMA = 2
@@ -45,6 +47,7 @@ object Bildirimler {
                 NotificationChannel(
                     KANAL_HATIRLATMA, context.getString(R.string.kanal_hatirlatma), NotificationManager.IMPORTANCE_HIGH
                 ).apply { description = context.getString(R.string.kanal_hatirlatma_aciklama) },
+                NotificationChannel(KANAL_KAZA,context.getString(R.string.kaza_hatirlatma_kanal),NotificationManager.IMPORTANCE_DEFAULT).apply{setShowBadge(false)},
                 NotificationChannel(
                     KANAL_GERI_SAYIM, context.getString(R.string.kanal_geri_sayim), NotificationManager.IMPORTANCE_LOW
                 ).apply {
@@ -103,6 +106,24 @@ object Bildirimler {
             .setContentIntent(uygulamayiAc(context))
             .build()
         NotificationManagerCompat.from(context).notify(ID_HATIRLATMA, b)
+    }
+
+    fun kazaKapat(context:Context)=context.getSystemService(NotificationManager::class.java).cancel(ID_KAZA)
+
+    @SuppressLint("MissingPermission")
+    fun kazaGoster(context:Context){
+        if(!izinVar(context))return
+        kanallariOlustur(context)
+        val b=NotificationCompat.Builder(context,KANAL_KAZA)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setContentTitle(context.getString(R.string.kaza_hatirlatma_kanal))
+            .setContentText(context.getString(R.string.kaza_hatirlatma_metin))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setAutoCancel(true)
+            .setContentIntent(uygulamayiAc(context))
+            .build()
+        NotificationManagerCompat.from(context).notify(ID_KAZA,b)
     }
 
     /** EzanServisi'nin ön plan bildirimi: "Akşam ezanı okunuyor" + Sustur. */

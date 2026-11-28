@@ -19,6 +19,7 @@ import java.time.LocalDate
 object EzanZamanlayici {
     const val TUR_EZAN = "ezan"
     const val TUR_HATIRLAT = "hatirlat"
+    const val TUR_KAZA = "kaza"
     const val EK_TUR = "tur"
     const val EK_VAKIT = "vakit"
     const val EK_ZAMAN = "zaman"
@@ -56,7 +57,7 @@ object EzanZamanlayici {
         val siradakiler = siradakiEzanlar(context, enlem, boylam, simdi).take(5)
 
         // Önce eski planı iptal et; kapatılan veya taşınan alarmlar kalmasın.
-        for (kod in (100..104).toList() + (200..204).toList()) {
+        for (kod in (100..104).toList() + (200..204).toList() + (300..304).toList()) {
             val pi = PendingIntent.getBroadcast(context, kod,
                 Intent(context, EzanAlarmAlici::class.java),
                 PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
@@ -71,6 +72,17 @@ object EzanZamanlayici {
             }
         }
 
+        // Kaza hatırlatması ezan sesinden bağımsızdır.
+        if(com.atasoyyazilim.kurankerim.data.KazaKayitlari.oku(context).hatirlatma){
+            listOf(LocalDate.now().minusDays(1),LocalDate.now(),LocalDate.now().plusDays(1))
+                .flatMap{VakitHesaplayici.gunluk(context,enlem,boylam,it).toList()}
+                .filter{it.first!=Vakit.GUNES}
+                .map{(v,t)->v to t.plusSeconds(600)}
+                .filter{it.second.isAfter(simdi)}
+                .sortedBy{it.second}.take(5).forEachIndexed{i,(v,t)->
+                    alarmKur(context,am,t.toEpochMilli(),TUR_KAZA,v,300+i)
+                }
+        }
         // Bildirim çubuğunda sıradaki ezana geri sayım (Bildirim.dc.html)
         if (!VakitAyarlari.geriSayimAcik(context) || siradakiler.isEmpty()) Bildirimler.geriSayimKapat(context)
         else siradakiler.firstOrNull()?.let { (vakit, zaman) -> Bildirimler.geriSayimGoster(context, vakit, zaman) }

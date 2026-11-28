@@ -22,6 +22,10 @@ class EzanAlarmAlici : BroadcastReceiver() {
         val zaman = intent.getLongExtra(EzanZamanlayici.EK_ZAMAN, 0L)
         if (zaman <= 0L) return
         when (intent.getStringExtra(EzanZamanlayici.EK_TUR)) {
+            EzanZamanlayici.TUR_KAZA -> {
+                if(vakit!=Vakit.GUNES && com.atasoyyazilim.kurankerim.data.KazaKayitlari.bildirimUygun(context,vakit.name,zaman,System.currentTimeMillis()))
+                    Bildirimler.kazaGoster(context)
+            }
             EzanZamanlayici.TUR_HATIRLAT -> if (VakitAyarlari.hatirlatmaAcik(context) && System.currentTimeMillis() - zaman < 60_000L) Bildirimler.hatirlatmaGoster(context, vakit)
             EzanZamanlayici.TUR_EZAN -> {
                 val dosya = vakit.sesDosyasi
