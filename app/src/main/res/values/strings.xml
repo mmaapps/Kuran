@@ -332,4 +332,5 @@
     <string name="hk_puan_bekliyor">Doğrulanmış mağaza bağlantısı henüz eklenmedi.</string>
     <string name="hk_uygulama_yok">Bu işlemi açabilecek uygulama bulunamadı.</string>
     <string name="hk_alt">Kur’an metni ve hazır içerikler internet olmadan kullanılabilir. Çevrimiçi vakit ve güncelleme özellikleri bağlantı gerektirir.</string>
+    <string name="kelime_sesi_yok">Bu kelimenin gerçek ses kaydı henüz yüklenmedi.</string>
 </resources>

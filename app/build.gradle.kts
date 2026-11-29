@@ -42,7 +42,7 @@ android {
     }
     androidResources {
         // Ses dosyaları sıkıştırılmadan paketlenir (MediaPlayer/ExoPlayer doğrudan okur)
-        noCompress.addAll(listOf("opus", "m4a"))
+        noCompress.addAll(listOf("opus", "m4a", "mp3"))
     }
 }
 

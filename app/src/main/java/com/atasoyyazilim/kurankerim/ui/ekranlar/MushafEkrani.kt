@@ -108,10 +108,21 @@ private fun MushafOkuma(veri:MushafVerisi,ilk:MushafKonumu,harfler:List<Harf>,de
     val kelime=secili?.takeIf { it.sayfa==sayfa.no }
     val c=LocalContext.current
     val harfSesi=remember(c){HarfSesi(c)}
-    var seciliHarf by remember(kelime){mutableStateOf<Int?>(null)}
-    var harfDurum by remember(kelime){mutableIntStateOf(0)}
-    DisposableEffect(kelime){
+    var seciliHarf by remember{mutableStateOf<Int?>(null)}
+    var harfDurum by remember{mutableIntStateOf(0)}
+    var kelimeOynatiyor by remember{mutableStateOf(false)}
+    fun kelimeyiCal(k:SeciliKelime){
+        seciliHarf=null
+        kelimeOynatiyor=true
+        harfSesi.kelimeCal(k.sure,k.ayet,k.sira+1,k.metin){harfDurum=it}
+    }
+    DisposableEffect(harfSesi){
         onDispose{harfSesi.durdur()}
+    }
+    LaunchedEffect(sayfa.no){
+        if(secili?.sayfa!=sayfa.no){
+            harfSesi.durdur();secili=null;seciliHarf=null;harfDurum=0
+        }
     }
     val konum=if(kelime!=null) MushafKonumu(sayfa.no,kelime.sure,kelime.ayet)
         else if(sayfa.no==ilkSayfa && veri.sayfaNo(ilk.sure,ilk.ayet)==ilkSayfa)
@@ -194,7 +205,7 @@ private fun MushafOkuma(veri:MushafVerisi,ilk:MushafKonumu,harfler:List<Harf>,de
                     val p=veri.sayfalar[i]
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom=12.dp)) {
-                            MushafKagit(p,veri,boyut,kelime,kaydedilen?.sayfa==p.no) { secili=it }
+                            MushafKagit(p,veri,boyut,kelime,kaydedilen?.sayfa==p.no) { k -> secili=k;kelimeyiCal(k) }
                         }
                     }
                 }
@@ -208,16 +219,17 @@ private fun MushafOkuma(veri:MushafVerisi,ilk:MushafKonumu,harfler:List<Harf>,de
                     }
                 }
                 val h=remember(eslesmeler){eslesmeler.map{(ch,harf)->KelimeHarf(ch.toString(),harf.ad,harfSesi.varMi(harf))}}
+                val kelimeVar=remember(kelime){harfSesi.kelimeVar(kelime.sure,kelime.ayet,kelime.sira+1,kelime.metin)}
                 val durum=stringResource(when(harfDurum){
                     1->R.string.elifba_yukleniyor
                     2->R.string.elifba_baslatildi
                     3->R.string.elifba_ses_hata
-                    4->R.string.elifba_ses_yok
+                    4->if(kelimeOynatiyor)R.string.kelime_sesi_yok else R.string.elifba_ses_yok
                     else->if(h.any{it.sesHazir})R.string.harfe_dokun else R.string.elifba_ses_yok
                 })
-                KelimeAltSayfasi(kelime.ayet,kelime.metin,null,h,seciliHarf,false,durum,
-                    kapat={harfSesi.durdur();secili=null},kelimeyiDinle={},harfiDinle={i->
-                        eslesmeler.getOrNull(i)?.let{(_,harf)->seciliHarf=i;harfSesi.cal(harf){harfDurum=it}}
+                KelimeAltSayfasi(kelime.ayet,kelime.metin,null,h,seciliHarf,kelimeVar,durum,
+                    kapat={harfSesi.durdur();secili=null;seciliHarf=null;harfDurum=0},kelimeyiDinle={kelimeyiCal(kelime)},harfiDinle={i->
+                        eslesmeler.getOrNull(i)?.let{(_,harf)->seciliHarf=i;kelimeOynatiyor=false;harfSesi.cal(harf){harfDurum=it}}
                     },
                     modifier=Modifier.align(Alignment.BottomCenter))
             }

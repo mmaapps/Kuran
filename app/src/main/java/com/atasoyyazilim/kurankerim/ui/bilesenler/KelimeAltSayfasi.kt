@@ -69,7 +69,7 @@ fun KelimeAltSayfasi(
                         fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
                 }
             }
-            Text(arapca, modifier = Modifier.weight(1f, fill = false), style = TextStyle(
+            Text(arapca, modifier = Modifier.weight(1f, fill = false).clickable(enabled=kelimeSesiHazir,role=Role.Button,onClick=kelimeyiDinle), style = TextStyle(
                 fontFamily = MushafYazi, fontSize = 40.sp, lineHeight = 64.sp,
                 textDirection = TextDirection.Rtl, color = Renk.YesilKoyu))
             Box(Modifier.align(Alignment.Top).size(44.dp).clip(CircleShape)
