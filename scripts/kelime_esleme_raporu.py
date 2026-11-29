@@ -2,7 +2,7 @@
 """Measure orthographic differences without silently accepting unmatched audio."""
 import argparse, collections, itertools, json, pathlib, unicodedata
 import xml.etree.ElementTree as ET
-from kelime_ses_paketi import mapping, norm, PAUSE
+from kelime_ses_paketi import mapping, norm, PAUSE, verse_records
 
 def old(w): return unicodedata.normalize("NFC",w.translate(PAUSE))
 def report(xml, table):
@@ -39,7 +39,11 @@ def report(xml, table):
                     r=" ".join(f"U+{ord(c):04X}" for c in norm(y)[j1:j2])
                     pairs[(l,r)]+=1
                 if len(examples)<50:examples.append({"verse":f"{s}:{a}","word":i,"tanzil":x,"source":y})
-    assert totals["safe_words"]>=totals["strict_words"],totals
+    for s,a,raw,items,mode in verse_records(ET.parse(xml).getroot(),groups):
+        totals["available_words"]+=len(items)
+        if mode=="partial":totals["partial_words"]+=len(items)
+        if mode=="besmele_reuse_27_30":totals["besmele_reuse"]+=len(items)
+    assert totals["available_words"]>=totals["safe_words"]>=totals["strict_words"],totals
     return {"totals":dict(totals),"differences":[{"tanzil":l,"source":r,"count":n} for (l,r),n in pairs.most_common(30)],"examples":examples}
 if __name__=="__main__":
     p=argparse.ArgumentParser()
