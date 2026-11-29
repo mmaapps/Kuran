@@ -42,6 +42,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.atasoyyazilim.kurankerim.R
 import com.atasoyyazilim.kurankerim.data.*
+import com.atasoyyazilim.kurankerim.ses.HarfSesi
 import com.atasoyyazilim.kurankerim.ui.bilesenler.*
 import com.atasoyyazilim.kurankerim.ui.theme.*
 import kotlinx.coroutines.Dispatchers
@@ -105,6 +106,13 @@ private fun MushafOkuma(veri:MushafVerisi,ilk:MushafKonumu,harfler:List<Harf>,de
     val ilkAyet=sayfa.ayetler.first()
     var secili by remember { mutableStateOf<SeciliKelime?>(null) }
     val kelime=secili?.takeIf { it.sayfa==sayfa.no }
+    val c=LocalContext.current
+    val harfSesi=remember(c){HarfSesi(c)}
+    var seciliHarf by remember(kelime){mutableStateOf<Int?>(null)}
+    var harfDurum by remember(kelime){mutableIntStateOf(0)}
+    DisposableEffect(kelime){
+        onDispose{harfSesi.durdur()}
+    }
     val konum=if(kelime!=null) MushafKonumu(sayfa.no,kelime.sure,kelime.ayet)
         else if(sayfa.no==ilkSayfa && veri.sayfaNo(ilk.sure,ilk.ayet)==ilkSayfa)
             MushafKonumu(sayfa.no,ilk.sure,ilk.ayet)
@@ -126,6 +134,8 @@ private fun MushafOkuma(veri:MushafVerisi,ilk:MushafKonumu,harfler:List<Harf>,de
     DisposableEffect(lifecycle) {
         val observer=LifecycleEventObserver { _,event ->
             if(event==Lifecycle.Event.ON_STOP) {
+                harfSesi.durdur()
+                harfDurum=0
                 val k=son
                 scope.launch { withContext(NonCancellable){depo.mushafKaydet(k)} }
             }
@@ -191,14 +201,24 @@ private fun MushafOkuma(veri:MushafVerisi,ilk:MushafKonumu,harfler:List<Harf>,de
             }
             if(kelime!=null) {
                 // Harf adları yalnız izinli Elif-Ba listesinden; kelimenin aslı değişmez.
-                val h=remember(kelime,harfler) {
-                    kelime.metin.mapNotNull { ch ->
+                val eslesmeler=remember(kelime,harfler){
+                    kelime.metin.mapNotNull{ch->
                         val ar=if(ch in "ٱأإآ")'ا' else ch
-                        harfler.firstOrNull { it.harf==ar.toString() }?.let { KelimeHarf(ch.toString(),it.ad,false) }
+                        harfler.firstOrNull{it.harf==ar.toString()}?.let{ch to it}
                     }
                 }
-                KelimeAltSayfasi(kelime.ayet,kelime.metin,null,h,null,false,"",
-                    kapat={secili=null},kelimeyiDinle={},harfiDinle={},
+                val h=remember(eslesmeler){eslesmeler.map{(ch,harf)->KelimeHarf(ch.toString(),harf.ad,harfSesi.varMi(harf))}}
+                val durum=stringResource(when(harfDurum){
+                    1->R.string.elifba_yukleniyor
+                    2->R.string.elifba_baslatildi
+                    3->R.string.elifba_ses_hata
+                    4->R.string.elifba_ses_yok
+                    else->if(h.any{it.sesHazir})R.string.harfe_dokun else R.string.elifba_ses_yok
+                })
+                KelimeAltSayfasi(kelime.ayet,kelime.metin,null,h,seciliHarf,false,durum,
+                    kapat={harfSesi.durdur();secili=null},kelimeyiDinle={},harfiDinle={i->
+                        eslesmeler.getOrNull(i)?.let{(_,harf)->seciliHarf=i;harfSesi.cal(harf){harfDurum=it}}
+                    },
                     modifier=Modifier.align(Alignment.BottomCenter))
             }
         }

@@ -102,7 +102,7 @@ fun KelimeAltSayfasi(
                     Column(Modifier.size(52.dp, 58.dp).clip(cipSekil)
                         .background(if (aktif) Renk.KelimeSecili else Renk.Krem)
                         .border(1.5.dp, if (aktif) Renk.AltinKoyu else Renk.Kenar, cipSekil)
-                        .clickable(enabled = h.sesHazir, role = Role.Button) { harfiDinle(i) },
+                        .clickable(role = Role.Button) { harfiDinle(i) },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center) {
                         Text(h.arapca, style = TextStyle(fontFamily = MushafYazi,

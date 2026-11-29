@@ -133,7 +133,7 @@ fun ElifBaEkrani(geri:()->Unit){
                 .background(Brush.linearGradient(listOf(ton.zemin,Renk.Kagit))).border(1.dp,ton.kenar,RoundedCornerShape(22.dp)).padding(14.dp),
                 verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
                 Box(Modifier.size(96.dp).clip(RoundedCornerShape(20.dp)).background(ton.kenar)
-                    .border(1.5.dp,ton.vurgu,RoundedCornerShape(20.dp)),contentAlignment=Alignment.Center){
+                    .border(1.5.dp,ton.vurgu,RoundedCornerShape(20.dp)).clickable(role=Role.Button){dinle(harf)},contentAlignment=Alignment.Center){
                     Text(harf.harf,style=TextStyle(fontFamily=AmiriQuran,fontSize=54.sp,lineHeight=70.sp,color=ton.vurgu,textDirection=TextDirection.Rtl))
                 }
                 Column(Modifier.weight(1f)){
