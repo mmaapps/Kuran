@@ -11,6 +11,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
 
     <application
@@ -63,6 +64,11 @@
         <service android:name=".vakit.SeyahatServisi"
             android:exported="false" android:stopWithTask="true"
             android:foregroundServiceType="location" />
+
+        <!-- Yalnız kullanıcı başlattığında çalışan, görünür medya oturumlu tilâvet. -->
+        <service android:name=".ses.TilavetServisi"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!-- Ezan sesini ekran kapalıyken çalan ön plan hizmeti -->
         <service

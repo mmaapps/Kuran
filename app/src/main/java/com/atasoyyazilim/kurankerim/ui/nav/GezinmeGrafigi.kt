@@ -31,11 +31,15 @@ import com.atasoyyazilim.kurankerim.ui.ekranlar.EzanVaktiEkrani
  * örn. `composable(Ekran.MUSHAF.rota) { MushafEkrani(...) }`.
  */
 @Composable
-fun GezinmeGrafigi(navController: NavHostController = rememberNavController(), guncellemeKontrol: () -> Unit = {}, ezanAcIstegi: Long = 0L) {
+fun GezinmeGrafigi(navController: NavHostController = rememberNavController(), guncellemeKontrol: () -> Unit = {}, ezanAcIstegi: Long = 0L, tilavetAcIstegi: Long = 0L) {
     val oynatma by EzanServisi.durum.collectAsState()
     LaunchedEffect(oynatma?.oturum, ezanAcIstegi) {
         if(oynatma!=null && navController.currentDestination?.route!=Ekran.EZAN_ANI.rota)
             navController.navigate(Ekran.EZAN_ANI.rota){launchSingleTop=true}
+    }
+    LaunchedEffect(tilavetAcIstegi){
+        if(tilavetAcIstegi>0L&&oynatma==null&&navController.currentDestination?.route?.startsWith("mushaf")!=true)
+            navController.navigate(Ekran.MUSHAF.rota){launchSingleTop=true}
     }
     NavHost(navController = navController, startDestination = Ekran.ANA.rota) {
         composable("mushaf/sayfa/{sayfa}",arguments=listOf(navArgument("sayfa"){type=NavType.IntType})){giris->

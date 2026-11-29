@@ -43,6 +43,7 @@ class EzanServisi : Service() {
         else startForeground(Bildirimler.ID_EZAN,n)
         kuyruk=emptyList();sira=0
         oturum=EzanOynatma(System.nanoTime(),v,Instant.now(),VakitAyarlari.konum(this).ad,false)
+        TilavetServisi.duraklat()
         if(!oynat("ses/ezan/$dosya.m4a",null,null)) durdur()
         return START_NOT_STICKY
     }

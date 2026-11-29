@@ -345,4 +345,7 @@
     <string name="tilavet_online">Çevrimiçi tilâvet</string>
     <string name="tilavet_online_alt">Yerel âyet kaydı yoksa Al Quran Cloud üzerinden dinle.</string>
     <string name="hk_kisisel">Kişisel kullanım</string>
+    <string name="tilavet_kanal">Kur’an tilâveti</string>
+    <string name="tilavet_bildirim_baslik">%1$s · %2$d. âyet</string>
+    <string name="tilavet_durdur">Durdur</string>
 </resources>

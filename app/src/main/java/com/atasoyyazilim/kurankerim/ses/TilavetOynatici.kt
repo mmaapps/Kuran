@@ -41,6 +41,7 @@ class TilavetOynatici(context:Context,veri:MushafVerisi){
         .build().apply{
             setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build(),true)
             setHandleAudioBecomingNoisy(true)
+            setWakeMode(C.WAKE_MODE_LOCAL)
         }
     init{
         player.addListener(object:Player.Listener{
@@ -101,6 +102,8 @@ class TilavetOynatici(context:Context,veri:MushafVerisi){
         if(hata||bitti){baslat(indeks,if(bitti)0 else player.currentPosition);return}
         if(player.playWhenReady){duraklat()}else{player.play();guncelle()}
     }
+    fun devamEt(){if(!kapali&&indeks>=0){if(hata||bitti)baslat(indeks,if(bitti)0 else player.currentPosition) else {player.play();guncelle()}}}
+    fun konumaGit(ms:Long){if(!kapali&&indeks>=0&&player.duration>0){player.seekTo(ms.coerceIn(0L,player.duration));guncelle();kaydet()}}
     fun onceki(){if(indeks>0)baslat(indeks-1,0)}
     fun sonraki(){if(indeks in 0 until ayetler.lastIndex)baslat(indeks+1,0)}
     fun duraklat(){if(!kapali){player.pause();guncelle();kaydet()}}

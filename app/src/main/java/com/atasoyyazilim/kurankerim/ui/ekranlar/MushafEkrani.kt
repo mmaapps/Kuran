@@ -43,7 +43,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.atasoyyazilim.kurankerim.R
 import com.atasoyyazilim.kurankerim.data.*
 import com.atasoyyazilim.kurankerim.ses.HarfSesi
-import com.atasoyyazilim.kurankerim.ses.TilavetOynatici
+import com.atasoyyazilim.kurankerim.ses.TilavetKontrol
 import com.atasoyyazilim.kurankerim.ses.EzanServisi
 import com.atasoyyazilim.kurankerim.ui.bilesenler.*
 import com.atasoyyazilim.kurankerim.ui.theme.*
@@ -110,7 +110,7 @@ private fun MushafOkuma(veri:MushafVerisi,ilk:MushafKonumu,harfler:List<Harf>,de
     val kelime=secili?.takeIf { it.sayfa==sayfa.no }
     val c=LocalContext.current
     val harfSesi=remember(c){HarfSesi(c)}
-    val tilavet=remember(c,veri){TilavetOynatici(c,veri)}
+    val tilavet=remember(c,veri){TilavetKontrol(c,veri)}
     val tilavetDurum by tilavet.durum.collectAsState()
     val tilavetKayit by depo.tilavet.collectAsState(initial=TilavetKonumu())
     val ezan by EzanServisi.durum.collectAsState()
@@ -125,7 +125,7 @@ private fun MushafOkuma(veri:MushafVerisi,ilk:MushafKonumu,harfler:List<Harf>,de
         harfSesi.kelimeCal(k.sure,k.ayet,k.sira+1,k.metin){harfDurum=it}
     }
     DisposableEffect(harfSesi){
-        onDispose{harfSesi.kapat();tilavet.kapat()}
+        onDispose{harfSesi.kapat()}
     }
     LaunchedEffect(sayfa.no){
         if(secili?.sayfa!=sayfa.no){
@@ -154,7 +154,6 @@ private fun MushafOkuma(veri:MushafVerisi,ilk:MushafKonumu,harfler:List<Harf>,de
         val observer=LifecycleEventObserver { _,event ->
             if(event==Lifecycle.Event.ON_STOP) {
                 harfSesi.durdur()
-                tilavet.duraklat()
                 harfDurum=0
                 val k=son
                 scope.launch { withContext(NonCancellable){depo.mushafKaydet(k)} }
