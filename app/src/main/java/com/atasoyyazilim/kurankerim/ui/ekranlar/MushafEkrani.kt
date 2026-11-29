@@ -43,6 +43,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.atasoyyazilim.kurankerim.R
 import com.atasoyyazilim.kurankerim.data.*
 import com.atasoyyazilim.kurankerim.ses.HarfSesi
+import com.atasoyyazilim.kurankerim.ses.TilavetOynatici
+import com.atasoyyazilim.kurankerim.ses.EzanServisi
 import com.atasoyyazilim.kurankerim.ui.bilesenler.*
 import com.atasoyyazilim.kurankerim.ui.theme.*
 import kotlinx.coroutines.Dispatchers
@@ -108,16 +110,22 @@ private fun MushafOkuma(veri:MushafVerisi,ilk:MushafKonumu,harfler:List<Harf>,de
     val kelime=secili?.takeIf { it.sayfa==sayfa.no }
     val c=LocalContext.current
     val harfSesi=remember(c){HarfSesi(c)}
+    val tilavet=remember(c,veri){TilavetOynatici(c,veri)}
+    val tilavetDurum by tilavet.durum.collectAsState()
+    val tilavetKayit by depo.tilavet.collectAsState(initial=TilavetKonumu())
+    val ezan by EzanServisi.durum.collectAsState()
+    LaunchedEffect(ezan?.oturum){if(ezan!=null){tilavet.duraklat();harfSesi.durdur()}}
     var seciliHarf by remember{mutableStateOf<Int?>(null)}
     var harfDurum by remember{mutableIntStateOf(0)}
     var kelimeOynatiyor by remember{mutableStateOf(false)}
     fun kelimeyiCal(k:SeciliKelime){
+        tilavet.duraklat()
         seciliHarf=null
         kelimeOynatiyor=true
         harfSesi.kelimeCal(k.sure,k.ayet,k.sira+1,k.metin){harfDurum=it}
     }
     DisposableEffect(harfSesi){
-        onDispose{harfSesi.kapat()}
+        onDispose{harfSesi.kapat();tilavet.kapat()}
     }
     LaunchedEffect(sayfa.no){
         if(secili?.sayfa!=sayfa.no){
@@ -146,6 +154,7 @@ private fun MushafOkuma(veri:MushafVerisi,ilk:MushafKonumu,harfler:List<Harf>,de
         val observer=LifecycleEventObserver { _,event ->
             if(event==Lifecycle.Event.ON_STOP) {
                 harfSesi.durdur()
+                tilavet.duraklat()
                 harfDurum=0
                 val k=son
                 scope.launch { withContext(NonCancellable){depo.mushafKaydet(k)} }
@@ -229,13 +238,35 @@ private fun MushafOkuma(veri:MushafVerisi,ilk:MushafKonumu,harfler:List<Harf>,de
                 })
                 KelimeAltSayfasi(kelime.ayet,kelime.metin,null,h,seciliHarf,kelimeVar,durum,
                     kapat={harfSesi.durdur();secili=null;seciliHarf=null;harfDurum=0},kelimeyiDinle={kelimeyiCal(kelime)},harfiDinle={i->
-                        eslesmeler.getOrNull(i)?.let{(_,harf)->seciliHarf=i;kelimeOynatiyor=false;harfSesi.cal(harf){harfDurum=it}}
+                        eslesmeler.getOrNull(i)?.let{(_,harf)->seciliHarf=i;kelimeOynatiyor=false;tilavet.duraklat();harfSesi.cal(harf){harfDurum=it}}
                     },
                     modifier=Modifier.align(Alignment.BottomCenter))
             }
         }
-        OynaticiCubugu(stringResource(R.string.mushaf_tilavet,sonKonum.ayet),
-            stringResource(R.string.mushaf_ses_yok),0f,false,false,{},{},{})
+        val hedefSure=if(tilavetDurum.sure>0)tilavetDurum.sure else sonKonum.sure
+        val hedefAyet=if(tilavetDurum.ayet>0)tilavetDurum.ayet else sonKonum.ayet
+        val tilavetOran=if(tilavetDurum.toplam>0)tilavetDurum.ms.toFloat()/tilavetDurum.toplam else 0f
+        val tilavetHazir=tilavet.kullanilabilir(hedefSure,hedefAyet)
+        val altBaslik=stringResource(when{
+            tilavetDurum.hata->R.string.tilavet_hata
+            tilavetDurum.hazirlaniyor->R.string.elifba_yukleniyor
+            !tilavetHazir->R.string.mushaf_ses_yok
+            else->R.string.tilavet_hafiz
+        })
+        OynaticiCubugu(stringResource(R.string.mushaf_tilavet,hedefAyet),altBaslik,
+            tilavetOran,tilavetDurum.caliyor||tilavetDurum.hazirlaniyor,tilavetHazir,
+            {harfSesi.durdur();if(tilavetDurum.sure>0)tilavet.onceki() else {
+                val no=veri.sureler.take(sonKonum.sure-1).sumOf{it.ayetSayisi}+sonKonum.ayet
+                veri.sayfalar.flatMap{it.ayetler}.getOrNull(no-2)?.let{tilavet.oynat(it.sure,it.no)}
+            }},
+            {harfSesi.durdur();if(tilavetDurum.sure>0)tilavet.degistir() else {
+                val ms=if(tilavetKayit.sure==sonKonum.sure&&tilavetKayit.ayet==sonKonum.ayet)tilavetKayit.ms else 0L
+                tilavet.oynat(sonKonum.sure,sonKonum.ayet,ms)
+            }},
+            {harfSesi.durdur();if(tilavetDurum.sure>0)tilavet.sonraki() else {
+                val no=veri.sureler.take(sonKonum.sure-1).sumOf{it.ayetSayisi}+sonKonum.ayet
+                veri.sayfalar.flatMap{it.ayetler}.getOrNull(no)?.let{tilavet.oynat(it.sure,it.no)}
+            }})
     }
 }
 

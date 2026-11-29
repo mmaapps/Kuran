@@ -269,14 +269,14 @@
     <string name="ayar_sp">%1$d sp</string>
     <string name="ayar_okuma_ses">OKUMA VE SES</string>
     <string name="ayar_hafiz">Hâfız (tilâvet sesi)</string>
-    <string name="ayar_hafiz_yok">İzinli hâfız kaydı henüz eklenmedi.</string>
+    <string name="ayar_hafiz_yok">Mishary Rashid Alafasy · Al Quran Cloud · 128 kbps. İnternetli âyet kaydı, cihazda mevcut kayıt varsa yerel dosya.</string>
     <string name="ayar_hiz">Türkçe sesli okuma hızı</string>
     <string name="ayar_ses_eksik">Kayıt yok</string>
     <string name="ayar_offline">UYGULAMA İÇİNDE HAZIR · İNTERNET GEREKMEZ</string>
     <string name="ayar_metin_font">Kur’an metni ve yazı tipleri</string>
     <string name="ayar_tum_sayfa">Tüm sayfalar</string>
     <string name="ayar_tilavet">Tilâvet sesi (tüm Kur’an)</string>
-    <string name="ayar_tilavet_adet">%1$d / 6236 âyet kaydı · kelime sesi eksik</string>
+    <string name="ayar_tilavet_adet">%1$d / 6236 âyet kaydı · cihazda kayıtlı</string>
     <string name="ayar_harf_ezan">Harf sesleri ve ezan sesleri</string>
     <string name="ayar_harf_ezan_adet">%1$d / 28 harf · %2$d / 5 vakit + kısa âyetler</string>
     <string name="ayar_tts">Hadis, ilmihal sesli okuma</string>
@@ -313,7 +313,7 @@
     <string name="hk_ezan_alan">Ezan sesi</string>
     <string name="hk_ses_yok">Kayıt henüz eklenmedi</string>
     <string name="hk_izin">İzin bekliyor</string>
-    <string name="hk_tilavet_detay">Hâfız kaydı ve kullanım izni henüz doğrulanmadı.</string>
+    <string name="hk_tilavet_detay">Mishary Rashid Alafasy tilâveti Al Quran Cloud (alquran.cloud) üzerinden kişisel ve eğitim amaçlı dinlenebilir. Kayıt hakları hâfıza aittir. Ticari yayın izni doğrulanmadı.</string>
     <string name="hk_ezan_detay">Müezzin kaydı ve kullanım izni henüz doğrulanmadı.</string>
     <string name="hk_vakit_alan">Namaz vakitleri</string>
     <string name="hk_vakit_ad">Türkiye hesaplama yöntemi</string>
@@ -328,7 +328,7 @@
     <string name="hk_gizlilik">Gizlilik politikası</string>
     <string name="hk_iletisim">Hata bildir / İletişim</string>
     <string name="hk_puan">Uygulamayı puanla</string>
-    <string name="hk_gizlilik_bekliyor">Özgün gizlilik politikası, çevrimiçi vakit ve güncelleme özellikleri eklenmeden önce hazırlanmıştır. Güncel metin yayın onayı bekliyor. Mevcut işlevler: izinli çevrimiçi vakit hesabında yaklaşık koordinatlar ve saat dilimi AlAdhan hizmetine iletilir; güncelleme kontrolünde GitHub ile bağlantı kurulur. Okuma kayıtları, hatim, kaza ve zikir sayıları uygulamanın yerel deposunda tutulur. Seyahat modu açılırsa konum izleme görünür bildirimle sürer. Bu açıklama nihai gizlilik politikası değildir.</string>
+    <string name="hk_gizlilik_bekliyor">Özgün gizlilik politikası, çevrimiçi vakit ve güncelleme özellikleri eklenmeden önce hazırlanmıştır. Güncel metin yayın onayı bekliyor. Mevcut işlevler: izinli çevrimiçi vakit hesabında yaklaşık koordinatlar ve saat dilimi AlAdhan hizmetine iletilir; güncelleme kontrolünde GitHub ile bağlantı kurulur. Okuma kayıtları, hatim, kaza ve zikir sayıları uygulamanın yerel deposunda tutulur. Seyahat modu açılırsa konum izleme görünür bildirimle sürer. Kelime sesi Hugging Face üzerinden, tam âyet tilâveti Al Quran Cloud üzerinden alınabilir; bu hizmetlere bağlantı ve IP bilgisi ulaşabilir. Bu açıklama nihai gizlilik politikası değildir.</string>
     <string name="hk_puan_bekliyor">Doğrulanmış mağaza bağlantısı henüz eklenmedi.</string>
     <string name="hk_uygulama_yok">Bu işlemi açabilecek uygulama bulunamadı.</string>
     <string name="hk_alt">Kur’an metni ve hazır içerikler internet olmadan kullanılabilir. Çevrimiçi vakit ve güncelleme özellikleri bağlantı gerektirir.</string>
@@ -340,4 +340,9 @@
     <string name="kelime_paket_atif">QuranHive Word-by-Word Audio Dataset — © QuranHive, CC BY 4.0 · quranhive.com · qh@quranhive.com</string>
     <string name="kelime_online">Çevrimiçi kelime sesleri</string>
     <string name="kelime_online_alt">Yerel kayıt yoksa internetten yalnız seçilen kelimenin sesi alınır.</string>
+    <string name="tilavet_hafiz">Mishary Rashid Alafasy</string>
+    <string name="tilavet_hata">Âyet sesi alınamadı. Tekrar dene.</string>
+    <string name="tilavet_online">Çevrimiçi tilâvet</string>
+    <string name="tilavet_online_alt">Yerel âyet kaydı yoksa Al Quran Cloud üzerinden dinle.</string>
+    <string name="hk_kisisel">Kişisel kullanım</string>
 </resources>

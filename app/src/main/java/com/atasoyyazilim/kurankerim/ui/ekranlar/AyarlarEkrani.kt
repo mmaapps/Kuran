@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import com.atasoyyazilim.kurankerim.ses.KelimeSesPaketi
 import com.atasoyyazilim.kurankerim.ses.CevrimiciKelimeSesi
+import com.atasoyyazilim.kurankerim.ses.TilavetOynatici
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -64,6 +65,7 @@ fun AyarlarEkrani(git:(Ekran)->Unit,guncelleme:()->Unit){
         val o=SesliOkuyucu(c){sesHazir=it}
         onDispose{o.kapat()}
     }
+    var onlineTilavet by remember(c){mutableStateOf(TilavetOynatici.cevrimici(c))}
     var onlineSes by remember(c){mutableStateOf(CevrimiciKelimeSesi.acik(c))}
     var paketAdet by remember{mutableIntStateOf(-1)}
     var paketIslem by remember{mutableStateOf(false)}
@@ -147,7 +149,7 @@ fun AyarlarEkrani(git:(Ekran)->Unit,guncelleme:()->Unit){
                 }
                 AyarBaslik(R.string.ayar_okuma_ses)
                 AyarKart{
-                    AyarSatir(R.string.ayar_hafiz,stringResource(R.string.ayar_ses_eksik)){pencere=1}
+                    AyarSatir(R.string.ayar_hafiz,stringResource(R.string.tilavet_hafiz)){pencere=1}
                     AyarAyirici()
                     AyarSatir(R.string.ayar_hiz,String.format(Locale.ROOT,"%.2fx",hiz)){pencere=2}
                     AyarAyirici()
@@ -159,6 +161,14 @@ fun AyarlarEkrani(git:(Ekran)->Unit,guncelleme:()->Unit){
                         }
                         Switch(checked=onlineSes,onCheckedChange={onlineSes=it;CevrimiciKelimeSesi.ayarla(c,it)})
                     }
+                    AyarAyirici()
+                    Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically){
+                        Column(Modifier.weight(1f)){
+                            Text(stringResource(R.string.tilavet_online),fontFamily=Manrope,fontSize=14.5.sp,fontWeight=FontWeight.Bold,color=r.metin)
+                            Text(stringResource(R.string.tilavet_online_alt),fontFamily=Manrope,fontSize=12.sp,color=r.ikincil)
+                        }
+                        Switch(checked=onlineTilavet,onCheckedChange={onlineTilavet=it;TilavetOynatici.ayarla(c,it)})
+                    }
                     Text(stringResource(R.string.kelime_paket_atif),Modifier.padding(horizontal=16.dp,vertical=8.dp),fontFamily=Manrope,fontSize=11.sp,color=r.ikincil)
                 }
                 AyarBaslik(R.string.ayar_offline)
@@ -168,7 +178,7 @@ fun AyarlarEkrani(git:(Ekran)->Unit,guncelleme:()->Unit){
                     AyarAyirici()
                     AyarIcerik(R.string.ayar_tilavet,stringResource(R.string.ayar_tilavet_adet,hazir?.tilavet?:0),if(hazir==null)null else false)
                     AyarAyirici()
-                    AyarIcerik(R.string.ayar_harf_ezan,stringResource(R.string.ayar_harf_ezan_adet,hazir?.harf?:0,hazir?.ezan?:0),if(hazir==null)null else (hazir!!.harf==28&&hazir!!.ezan==5&&hazir!!.tilavet==6236))
+                    AyarIcerik(R.string.ayar_harf_ezan,stringResource(R.string.ayar_harf_ezan_adet,hazir?.harf?:0,hazir?.ezan?:0),if(hazir==null)null else (hazir!!.harf==28&&hazir!!.ezan==5))
                     AyarAyirici()
                     AyarIcerik(R.string.ayar_tts,stringResource(R.string.ayar_tts_alt),sesHazir)
                 }
