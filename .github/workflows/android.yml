@@ -27,6 +27,14 @@ jobs:
           path: kelime-esleme-analizi.json
           if-no-files-found: error
 
+      - name: Ses doğrulama aracını hazırla
+        run: |
+          set -euo pipefail
+          if ! command -v ffprobe >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffprobe -version
       - name: Al Quran Cloud gerçek âyet bağlantısı
         run: |
           set -euo pipefail
