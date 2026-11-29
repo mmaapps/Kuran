@@ -117,7 +117,7 @@ private fun MushafOkuma(veri:MushafVerisi,ilk:MushafKonumu,harfler:List<Harf>,de
         harfSesi.kelimeCal(k.sure,k.ayet,k.sira+1,k.metin){harfDurum=it}
     }
     DisposableEffect(harfSesi){
-        onDispose{harfSesi.durdur()}
+        onDispose{harfSesi.kapat()}
     }
     LaunchedEffect(sayfa.no){
         if(secili?.sayfa!=sayfa.no){

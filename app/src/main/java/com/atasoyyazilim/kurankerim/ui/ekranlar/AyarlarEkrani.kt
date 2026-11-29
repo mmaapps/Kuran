@@ -1,5 +1,8 @@
 package com.atasoyyazilim.kurankerim.ui.ekranlar
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.atasoyyazilim.kurankerim.ses.KelimeSesPaketi
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -60,6 +63,22 @@ fun AyarlarEkrani(git:(Ekran)->Unit,guncelleme:()->Unit){
         val o=SesliOkuyucu(c){sesHazir=it}
         onDispose{o.kapat()}
     }
+    var paketAdet by remember{mutableIntStateOf(-1)}
+    var paketIslem by remember{mutableStateOf(false)}
+    var paketHata by remember{mutableStateOf(false)}
+    LaunchedEffect(c){paketAdet=withContext(Dispatchers.IO){KelimeSesPaketi.sayi(c)}}
+    val paketSec=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
+        if(uri!=null&&!paketIslem){
+            paketIslem=true
+            scope.launch{
+                try{paketAdet=withContext(Dispatchers.IO){KelimeSesPaketi.yukle(c,uri)}}
+                catch(e:kotlinx.coroutines.CancellationException){throw e}
+                catch(_:Exception){paketHata=true}
+                finally{paketIslem=false}
+            }
+        }
+    }
+    if(paketHata)AlertDialog(onDismissRequest={paketHata=false},text={Text(stringResource(R.string.kelime_paket_hata))},confirmButton={TextButton(onClick={paketHata=false}){Text(stringResource(R.string.kapat))}})
     val hazir by produceState<HazirIcerik?>(null,c){
         value=withContext(Dispatchers.IO){
             val d=IcerikDeposu(c)
@@ -129,6 +148,9 @@ fun AyarlarEkrani(git:(Ekran)->Unit,guncelleme:()->Unit){
                     AyarSatir(R.string.ayar_hafiz,stringResource(R.string.ayar_ses_eksik)){pencere=1}
                     AyarAyirici()
                     AyarSatir(R.string.ayar_hiz,String.format(Locale.ROOT,"%.2fx",hiz)){pencere=2}
+                    AyarAyirici()
+                    AyarSatir(R.string.kelime_paket_yukle,if(paketIslem)stringResource(R.string.kelime_paket_islem) else if(paketAdet<0)stringResource(R.string.ayar_kontrol) else stringResource(R.string.kelime_paket_adet,paketAdet)){if(!paketIslem)paketSec.launch(arrayOf("application/zip","application/octet-stream","application/x-zip-compressed"))}
+                    Text(stringResource(R.string.kelime_paket_atif),Modifier.padding(horizontal=16.dp,vertical=8.dp),fontFamily=Manrope,fontSize=11.sp,color=r.ikincil)
                 }
                 AyarBaslik(R.string.ayar_offline)
                 AyarKart{

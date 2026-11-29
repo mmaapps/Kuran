@@ -1,0 +1,44 @@
+name: Kelime ses paketi
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/kelime_ses_paketi.py'
+      - 'scripts/test_kelime_ses_paketi.py'
+      - '.github/workflows/kelime-ses-paketi.yml'
+permissions:
+  contents: read
+jobs:
+  paket:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Eşleme testleri
+        run: cd scripts && python3 -m unittest test_kelime_ses_paketi.py
+      - name: Sabit kaynak sürümlerini indir
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --max-time 1200 'https://huggingface.co/datasets/quranhive/quran_word_by_word_audio/resolve/8577ea2/qh-quran-word-audio-files.zip' -o kaynak.zip
+          curl -fL --retry 3 --max-time 120 'https://huggingface.co/datasets/quranhive/quran_word_by_word_audio_mapping/resolve/c0aac9f/qh_wbw_audio_mapping.txt' -o mapping.tsv
+          mkdir fixes
+          for id in 002_281_008 003_152_032 003_161_014 019_077_006 019_097_004 055_014_005; do
+            curl -fL --retry 3 --max-time 120 "https://huggingface.co/datasets/quranhive/quran_word_by_word_audio/resolve/8577ea2/fixes/$id.mp3" -o "fixes/$id.mp3"
+          done
+      - name: Doğrulanmış eşleme paketi
+        run: |
+          python3 scripts/kelime_ses_paketi.py --xml app/src/main/assets/content/quran/quran-uthmani.xml --mapping mapping.tsv --audio kaynak.zip --fixes fixes --output KuranKerim-KelimeSesleri.zip --report kelime-rapor.json
+          sha256sum KuranKerim-KelimeSesleri.zip > KuranKerim-KelimeSesleri.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kelime-ses-esleme-raporu
+          path: kelime-rapor.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KuranKerim-KelimeSesleri
+          compression-level: 0
+          path: |
+            KuranKerim-KelimeSesleri.zip
+            KuranKerim-KelimeSesleri.sha256
+          if-no-files-found: error

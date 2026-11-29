@@ -333,4 +333,9 @@
     <string name="hk_uygulama_yok">Bu işlemi açabilecek uygulama bulunamadı.</string>
     <string name="hk_alt">Kur’an metni ve hazır içerikler internet olmadan kullanılabilir. Çevrimiçi vakit ve güncelleme özellikleri bağlantı gerektirir.</string>
     <string name="kelime_sesi_yok">Bu kelimenin gerçek ses kaydı henüz yüklenmedi.</string>
+    <string name="kelime_paket_yukle">Kelime ses paketini yükle</string>
+    <string name="kelime_paket_islem">Kontrol ediliyor…</string>
+    <string name="kelime_paket_adet">%1$d kayıt</string>
+    <string name="kelime_paket_hata">Ses paketi açılamadı veya doğrulanamadı. Önceki paket korunur. Dosyayı ve boş alanı kontrol edin.</string>
+    <string name="kelime_paket_atif">QuranHive Word-by-Word Audio Dataset — © QuranHive, CC BY 4.0 · quranhive.com · qh@quranhive.com</string>
 </resources>
