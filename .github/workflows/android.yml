@@ -21,6 +21,11 @@ jobs:
 
       - name: Çevrimiçi ses indeksi ve gerçek HTTP Range testi
         run: bash scripts/kelime_online_hazirla.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kelime-esleme-analizi
+          path: kelime-esleme-analizi.json
+          if-no-files-found: error
 
       - name: Mushaf veri katmanı birim testleri
         run: gradle :app:testDebugUnitTest --stacktrace

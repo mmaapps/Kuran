@@ -6,7 +6,9 @@ import xml.etree.ElementTree as ET
 PAUSE = dict.fromkeys(range(0x06D6, 0x06DD))
 ID = re.compile(r"[0-9]{3}_[0-9]{3}_[0-9]{3}")
 def norm(word):
-    return unicodedata.normalize("NFC", word.translate(PAUSE))
+    # Only presentation elongation and equivalent sukun glyphs are normalized.
+    # Do not strip vowels, shadda, hamza, superscript alif or small Quranic letters.
+    return unicodedata.normalize("NFC", word.translate(PAUSE).replace("\u0640","").replace("\u06e1","\u0652"))
 def key(s,a,w):
     return f"{s:03d}_{a:03d}_{w:03d}"
 def mapping(path):
