@@ -14,6 +14,7 @@ import com.atasoyyazilim.kurankerim.ui.ekranlar.IlmihalEkrani
 import com.atasoyyazilim.kurankerim.ui.ekranlar.HatimEkrani
 import com.atasoyyazilim.kurankerim.ui.ekranlar.KazaEkrani
 import com.atasoyyazilim.kurankerim.ui.ekranlar.AyarlarEkrani
+import com.atasoyyazilim.kurankerim.ui.ekranlar.HakkindaEkrani
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.NavHostController
@@ -75,6 +76,8 @@ fun GezinmeGrafigi(navController: NavHostController = rememberNavController(), g
                     KazaEkrani(geri={navController.popBackStack()})
                 } else if(ekran==Ekran.AYARLAR) {
                     AyarlarEkrani(git={hedef->navController.navigate(hedef.rota){launchSingleTop=true}},guncelleme=guncellemeKontrol)
+                } else if(ekran==Ekran.HAKKINDA) {
+                    HakkindaEkrani(geri={navController.popBackStack()})
                 } else TasarimBekleyenEkran(
                     ekran = ekran,
                     guncellemeKontrol = guncellemeKontrol,
