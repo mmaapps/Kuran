@@ -27,12 +27,15 @@ class HarfSesi(context: Context) {
         c.assets.openFd(path).use{}
         path
     }.getOrNull()
-    fun kelimeVar(sure:Int,ayet:Int,sira:Int,metin:String)=KelimeSesPaketi.varMi(c)||kelimeYolu(sure,ayet,sira,metin)!=null
+    fun kelimeVar(sure:Int,ayet:Int,sira:Int,metin:String)=KelimeSesPaketi.varMi(c)||CevrimiciKelimeSesi.mevcut(c)||kelimeYolu(sure,ayet,sira,metin)!=null
     fun kelimeCal(sure:Int,ayet:Int,sira:Int,metin:String,durum:(Int)->Unit){
         durdur()
         durum(1)
         istek=scope.launch{
-            val veri=withContext(Dispatchers.IO){KelimeSesPaketi.ses(c,sure,ayet,sira,metin)}
+            val veri=withContext(Dispatchers.IO){
+                KelimeSesPaketi.ses(c,sure,ayet,sira,metin)
+                    ?: if(kelimeYolu(sure,ayet,sira,metin)==null) CevrimiciKelimeSesi.ses(c,sure,ayet,sira,metin) else null
+            }
             ensureActive()
             if(veri==null){oynat(kelimeYolu(sure,ayet,sira,metin),durum);return@launch}
             val kaynak=object:MediaDataSource(){
