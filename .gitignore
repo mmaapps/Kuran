@@ -13,3 +13,4 @@ build/
 BELGELER/
 # Derlemede üretilen Türkçe anlatım sesleri (scripts/turkce_ses_uret.py)
 app/src/main/assets/ses/turkce/
+__pycache__/
