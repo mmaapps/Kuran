@@ -21,4 +21,16 @@ class GuncellemeKurallariTest {
         assertTrue(GuncellemeKurallari.gecerliOzet("sha256:"+"a".repeat(64)))
         assertFalse(GuncellemeKurallari.gecerliOzet("sha256:bad"))
     }
+    @Test fun uygulamaDisiYayinlarYokSayilir() {
+        val l = org.json.JSONArray()
+            .put(org.json.JSONObject().put("tag_name","meal-ses-v1").put("prerelease",true))
+            .put(org.json.JSONObject().put("tag_name","meal-ses-v2").put("prerelease",false))
+            .put(org.json.JSONObject().put("tag_name","v1.0.10"))
+            .put(org.json.JSONObject().put("tag_name","v1.0.9"))
+            .put(org.json.JSONObject().put("tag_name","v2.0.0").put("draft",true))
+            .put(org.json.JSONObject().put("tag_name","v1.9.0").put("prerelease",true))
+        assertEquals("v1.0.10",GuncellemeKurallari.uygulamaYayini(l)?.getString("tag_name"))
+        assertNull(GuncellemeKurallari.uygulamaYayini(org.json.JSONArray().put(org.json.JSONObject().put("tag_name","meal-ses-v1"))))
+        assertNull(GuncellemeKurallari.surum("meal-ses-v1"))
+    }
 }

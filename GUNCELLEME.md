@@ -3,6 +3,11 @@
 26 Kasım 2026 kullanıcı onayı: yalnız güncelleme için INTERNET ve REQUEST_INSTALL_PACKAGES. Diğer işlevler çevrimdışı.
 Otomatik kontrol uygulama açıldığında başarılı kontrolden sonra 24 saat arayla; Ayarlar'dan elle kontrol. Sadece herkese açık mmaapps/Kuran son kararlı Release; taslak/ön sürüm kabul edilmez. GitHub API digest, boyut, paket adı, versionName, artan versionCode ve kurulu APK ile aynı imza zorunlu. İndirme ve yükleme kullanıcı onayıyla. Anahtar ve şifre yalnız kullanıcının Termux'unda kalır.
 
+## Uygulama dışı yayınlar (2026-11-30)
+- `meal-ses-v1` etiketi uygulama sürümü değildir: Diyanet meali seslendirme paketi (ZIP + manifest), `.github/workflows/meal-ses.yml` tarafından ön sürüm (prerelease) ve `latest=false` olarak yüklenir.
+- Güncelleyici artık `releases/latest` yerine yayın listesini okur ve yalnız `vX.Y.Z` etiketli, taslak/ön sürüm olmayan en yüksek sürümü aday alır (`GuncellemeKurallari.uygulamaYayini`, birim testli). Ses paketi yayını güncelleme denetimini etkilemez.
+- 1.1.0 (versionCode 4) geliştirme adayıdır; kararlı yayın yapılmadı.
+
 ## Yayın protokolü
 - Kararlı sürüm için testler ve içerik/lisans doğrulaması tamamlanmalı. Bu commit bir geliştirme adayıdır, kararlı yayın değildir.
 - versionCode her yüklemede artırılır, versionName X.Y.Z; Release etiketi vX.Y.Z.

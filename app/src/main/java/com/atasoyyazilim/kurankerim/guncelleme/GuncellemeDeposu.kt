@@ -73,8 +73,7 @@ class GuncellemeDeposu(private val c: Context) {
                 }
                 out.toString("UTF-8")
             }
-            val j = JSONObject(raw)
-            if(j.optBoolean("draft") || j.optBoolean("prerelease")) return@withContext null
+            val j = GuncellemeKurallari.uygulamaYayini(org.json.JSONArray(raw)) ?: return@withContext null
             val tag = j.getString("tag_name")
             val version = GuncellemeKurallari.surum(tag) ?: return@withContext null
             val assets = j.getJSONArray("assets")
