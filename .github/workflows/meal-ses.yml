@@ -1,0 +1,147 @@
+name: Meal seslendirme paketi
+# Diyanet mealinin 6236 âyeti için tr-TR-AhmetNeural seslendirmesi (edge-tts), mono Opus.
+# Sonuç uygulama sürümü DEĞİLDİR: "meal-ses-v1" etiketli ön sürüm (prerelease, latest=false) yayınına
+# ayrı varlık olarak yüklenir; uygulama içi güncelleyici yalnız vX.Y.Z etiketlerini dikkate alır.
+# Kaldığı yerden sürer: her parça önbellekten geri yüklenir, ilerleme.json ile doğrulanmış dosyalar yeniden üretilmez.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/meal-ses.yml'
+      - 'scripts/meal_ses_uret.py'
+      - 'scripts/meal_ses_paketle.py'
+permissions:
+  contents: write
+concurrency:
+  group: meal-ses
+  cancel-in-progress: false
+env:
+  PARCA_SAYISI: '8'
+  ETIKET: meal-ses-v1
+jobs:
+  hazirlik:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Meal metni ve betik testleri
+        run: |
+          set -euo pipefail
+          python3 scripts/meal_kaynak.py
+          cd scripts && python3 -m unittest -v test_meal.py test_turkce_ses.py
+
+  uret:
+    needs: hazirlik
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        parca: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpeg ve edge-tts
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -hide_banner -encoders | grep -F libopus
+          python3 -m venv "$RUNNER_TEMP/tts"
+          "$RUNNER_TEMP/tts/bin/pip" install --quiet edge-tts==7.4.1
+      - name: Önceki ilerlemeyi geri yükle
+        uses: actions/cache/restore@v4
+        with:
+          path: meal-ses/parca-${{ matrix.parca }}
+          key: meal-ses-v1-n${{ env.PARCA_SAYISI }}-p${{ matrix.parca }}-${{ hashFiles('app/src/main/assets/content/meal/tr.diyanet.txt') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            meal-ses-v1-n${{ env.PARCA_SAYISI }}-p${{ matrix.parca }}-${{ hashFiles('app/src/main/assets/content/meal/tr.diyanet.txt') }}-
+      - name: Seslendir (parça ${{ matrix.parca }})
+        run: |
+          "$RUNNER_TEMP/tts/bin/python" scripts/meal_ses_uret.py --cikti "meal-ses/parca-${{ matrix.parca }}" \
+            --parca ${{ matrix.parca }} --parca-sayisi "$PARCA_SAYISI" --es-zaman 4 --deneme 7
+      - name: İlerlemeyi kaydet
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: meal-ses/parca-${{ matrix.parca }}
+          key: meal-ses-v1-n${{ env.PARCA_SAYISI }}-p${{ matrix.parca }}-${{ hashFiles('app/src/main/assets/content/meal/tr.diyanet.txt') }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meal-ses-parca-${{ matrix.parca }}
+          path: meal-ses/parca-${{ matrix.parca }}
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  paketle:
+    needs: uret
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: meal-ses-parca-*
+          path: parcalar
+      - name: Paketle ve doğrula (6236 âyet, SHA-256)
+        run: |
+          set -euo pipefail
+          python3 scripts/meal_ses_paketle.py parcalar/* --cikti paket
+          ls -la paket
+      - name: Örnek dosyaları ffprobe ile denetle
+        run: |
+          set -euo pipefail
+          if ! command -v ffprobe >/dev/null 2>&1; then sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg; fi
+          for f in 001001 002255 114006; do
+            unzip -p paket/meal-ses-diyanet-v1.zip "$f.opus" > "$RUNNER_TEMP/$f.opus"
+            ffprobe -v error -select_streams a:0 -show_entries stream=codec_name,channels -of default=noprint_wrappers=1 "$RUNNER_TEMP/$f.opus" | tee /dev/stderr | grep -F 'codec_name=opus'
+          done
+      - name: GitHub yayınına yükle (ön sürüm, latest değil)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BOYUT="$(python3 -c "import json;print(round(json.load(open('paket/paket-bilgi.json'))['boyut']/1048576,1))")"
+          SAAT="$(python3 -c "import json;print(json.load(open('paket/paket-bilgi.json'))['sure_saat'])")"
+          cat > notlar.md <<NOT
+          Uygulama sürümü değildir. Kur'an-ı Kerim uygulamasının isteğe bağlı **Diyanet meali seslendirme paketi**.
+
+          - Metin: Tanzil tr.diyanet (SHA-256 $(sha256sum app/src/main/assets/content/meal/tr.diyanet.txt | cut -d' ' -f1))
+          - Ses: tr-TR-AhmetNeural (edge-tts 7.4.1, hız -6%), mono Opus 24 kbps
+          - 6236 âyet, ${SAAT} saat, ${BOYUT} MB; her dosyanın SHA-256 değeri manifest.json içinde
+          - Uygulama: Ayarlar > Meal seslendirmesi > İndir (ya da bu ZIP'i "Dosyadan yükle" ile seç)
+          - Kişisel kullanım. Arapça metin seslendirmeye verilmez.
+          NOT
+          if ! gh release view "$ETIKET" >/dev/null 2>&1; then
+            gh release create "$ETIKET" --target "$GITHUB_SHA" --prerelease --latest=false \
+              --title "Meal seslendirme paketi (Diyanet, Ahmet) — v1" --notes-file notlar.md
+          else
+            gh release edit "$ETIKET" --prerelease --latest=false --notes-file notlar.md
+          fi
+          gh release upload "$ETIKET" paket/meal-ses-diyanet-v1.zip paket/meal-ses-diyanet-v1.manifest.json paket/paket-bilgi.json --clobber
+      - name: Yayın özetini ve güncelleyici ayrımını doğrula
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BEKLENEN="sha256:$(sha256sum paket/meal-ses-diyanet-v1.zip | cut -d' ' -f1)"
+          for i in 1 2 3 4 5 6; do
+            GERCEK="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$ETIKET" --jq '.assets[] | select(.name=="meal-ses-diyanet-v1.zip") | .digest')"
+            [ "$GERCEK" = "$BEKLENEN" ] && break
+            sleep 10
+          done
+          echo "digest=$GERCEK"
+          [ "$GERCEK" = "$BEKLENEN" ]
+          [ "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$ETIKET" --jq '.prerelease')" = "true" ]
+          LATEST="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name' 2>/dev/null || echo yok)"
+          echo "latest=$LATEST"
+          [ "$LATEST" != "$ETIKET" ]
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$ETIKET" --jq '.html_url'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Meal-ses-paket-bilgi
+          path: |
+            paket/paket-bilgi.json
+            paket/meal-ses-diyanet-v1.manifest.json
+          if-no-files-found: error
