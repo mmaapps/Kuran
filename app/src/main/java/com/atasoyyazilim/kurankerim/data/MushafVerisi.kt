@@ -16,8 +16,21 @@ class MushafVerisi private constructor(
     val sayfalar: List<KuranSayfa>,
     private val ayetler: List<KuranAyet>,
     private val sayfaBaslari: List<Int>,
-    private val cuzBaslari: List<Int>
+    private val cuzBaslari: List<Int>,
+    private val ceyrekBaslari: List<Int>
 ) {
+    /** 1..6236 genel sırayla bütün âyetler (Tanzil sırası). */
+    val tumAyetler: List<KuranAyet> get() = ayetler
+
+    /** 0 tabanlı genel âyet indeksi. */
+    fun indeks(sure: Int, no: Int): Int? = ayetIndeksi(sure, no)
+
+    /** Tanzil 240 çeyrek (rub') verisinden 1..60 hizb. */
+    fun hizbNo(sure: Int, no: Int): Int? {
+        val i = ayetIndeksi(sure, no) ?: return null
+        return ceyrekBaslari.indexOfLast { it <= i } / 4 + 1
+    }
+
     fun ayet(sure: Int, no: Int): KuranAyet? =
         if (sure in 1..sureler.size && no in 1..sureler[sure - 1].ayetSayisi)
             ayetler[sureler.take(sure - 1).sumOf { it.ayetSayisi } + no - 1] else null
@@ -82,11 +95,12 @@ class MushafVerisi private constructor(
             }
             val sayfaBaslari = baslar("pages", "page", 604)
             val cuzBaslari = baslar("juzs", "juz", 30)
+            val ceyrekBaslari = baslar("hizbs", "quarter", 240)
             val sayfalar = sayfaBaslari.mapIndexed { i, bas ->
                 val son = sayfaBaslari.getOrNull(i + 1) ?: ayetler.size
                 KuranSayfa(i + 1, cuzBaslari.indexOfLast { it <= bas } + 1, ayetler.subList(bas, son).toList())
             }
-            return MushafVerisi(sureler, sayfalar, ayetler, sayfaBaslari, cuzBaslari)
+            return MushafVerisi(sureler, sayfalar, ayetler, sayfaBaslari, cuzBaslari, ceyrekBaslari)
         }
 
         private fun xmlKok(stream: InputStream): Element {

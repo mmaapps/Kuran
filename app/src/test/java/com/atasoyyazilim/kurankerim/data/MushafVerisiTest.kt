@@ -15,6 +15,15 @@ class MushafVerisiTest {
         kaynak("quran-data.xml").inputStream().use { d -> MushafVerisi.oku(m, d) }
     }
 
+    @Test fun hizbVerisi() {
+        val v = oku()
+        assertEquals(1, v.hizbNo(1, 1))
+        assertEquals(1, v.hizbNo(2, 26))
+        assertEquals(60, v.hizbNo(114, 6))
+        assertEquals((1..60).toSet(), v.tumAyetler.map { v.hizbNo(it.sure, it.no)!! }.toSet())
+        assertEquals(261, v.indeks(2, 255))
+    }
+
     @Test fun butunSayfalarVeAyetler() {
         val v = oku()
         assertEquals(114, v.sureler.size)

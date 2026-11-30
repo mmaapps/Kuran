@@ -11,6 +11,11 @@ import java.io.IOException
  * Dosya yoksa veya boşsa boş liste döner → ekran BosDurum gösterir. İçerik ASLA kodda üretilmez.
  */
 class IcerikDeposu(private val context: Context) {
+    private companion object {
+        val kilit = Any()
+        /** Süreç boyunca tek ayrıştırma (XML ~1.4 MB); veri değişmez. */
+        @Volatile var onbellek: MushafVerisi? = null
+    }
 
     fun jsonOku(yol: String): JSONObject? = try {
         context.assets.open("content/$yol").bufferedReader(Charsets.UTF_8).use { JSONObject(it.readText()) }
@@ -31,7 +36,9 @@ class IcerikDeposu(private val context: Context) {
     }
 
     /** Diskteki özgün XML değişmeden okunur; eksik/geçersiz veri boş durum üretir. */
-    fun mushaf(): MushafVerisi? = try {
+    fun mushaf(): MushafVerisi? = onbellek ?: synchronized(kilit) { onbellek ?: mushafOku()?.also { onbellek = it } }
+
+    private fun mushafOku(): MushafVerisi? = try {
         context.assets.open("content/quran/quran-uthmani.xml").use { metin ->
             context.assets.open("content/quran/quran-data.xml").use { metadata ->
                 MushafVerisi.oku(metin, metadata)

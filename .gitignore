@@ -14,3 +14,6 @@ BELGELER/
 # Derlemede üretilen Türkçe anlatım sesleri (scripts/turkce_ses_uret.py)
 app/src/main/assets/ses/turkce/
 __pycache__/
+
+# Meal kaynak raporu (scripts/meal_kaynak.py)
+meal-kaynak-raporu.json

@@ -1,0 +1,32 @@
+TÜRKÇE MEAL VE MEAL SESLENDİRMESİ — KAYNAKLAR
+=============================================
+
+1) Meal metinleri (content/meal/)
+   - tr.diyanet.txt  — Diyanet İşleri meali
+   - tr.yazir.txt    — Elmalılı Hamdi Yazır meali
+   Kaynak: Tanzil Project çeviri dosyaları, https://tanzil.net/trans/
+   İndirme adresleri (txt-2 biçimi, sûre|âyet|meal):
+     https://tanzil.net/trans/?transID=tr.diyanet&type=txt-2
+     https://tanzil.net/trans/?transID=tr.yazir&type=txt-2
+   SHA-256 (dosyalar indirildiği gibi, değiştirilmeden paketlenir):
+     tr.diyanet.txt  a9be7b4f291d8cf6f72dbd22dbc4b58f4716c137e56dbdc562aee3fc8c4bc4af
+     tr.yazir.txt    4c9a6bea6a1a093dde296c60fe22b7c5c06cdaedf808fb052c0589bd9910f926
+   Dosyaların sonundaki Tanzil atıf satırları korunur.
+   Tanzil kullanım şartı: çeviriler yalnız ticari olmayan amaçla kullanılabilir; çevirilerin hakları
+   çevirmenlerine/yayıncılarına aittir; kaynak (Tanzil) belirtilmelidir. Bu uygulama Google Play'de
+   yayımlanmaz, ücretsiz ve kişisel kullanım içindir.
+   Ömer Nasuhi Bilmen meali için açık lisanslı ve doğrulanabilir bir elektronik metin bulunamadığından
+   eklenmemiştir (Tanzil, Al Quran Cloud ve quran.com çeviri listelerinde yer almıyor).
+
+2) Meal seslendirmesi (isteğe bağlı indirilen paket)
+   - Metin: yukarıdaki Diyanet İşleri meali (tr.diyanet.txt, aynı SHA-256)
+   - Ses: Microsoft Edge nöral metin okuma, tr-TR-AhmetNeural (edge-tts 7.4.1), hız -%6
+   - Biçim: Opus, mono; her âyet için ayrı dosya, manifest.json içinde her dosyanın SHA-256 değeri
+   - Dağıtım: https://github.com/mmaapps/Kuran/releases/tag/meal-ses-v1 (uygulama sürümü değildir)
+   Paket GitHub Actions ile üretilir (.github/workflows/meal-ses.yml). Arapça yazı seslendirmeye verilmez.
+   Kişisel kullanım içindir.
+
+3) Tilâvet (çevrimiçi, âyet âyet)
+   - Mishary Rashid Alafasy, Mahmud Halil el-Husarî: Al Quran Cloud CDN (cdn.islamic.network), 128 kbps
+   - Abdulbasit Abdussamed (mücevved): EveryAyah (everyayah.com), Abdul_Basit_Mujawwad_128kbps
+   Kayıt hakları hâfızlara aittir; kişisel ve eğitim amaçlı dinleme içindir.

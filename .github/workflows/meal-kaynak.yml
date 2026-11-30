@@ -1,0 +1,25 @@
+name: Meal metni kaynak doğrulaması
+# Depodaki Tanzil meal dosyalarını kaynaktan yeniden indirir: pinli SHA-256 ve bayt bayt eşitlik
+# (Tanzil erişilemezse Al Quran Cloud ile metin karşılaştırması).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/meal-kaynak.yml'
+      - 'scripts/meal_kaynak.py'
+      - 'app/src/main/assets/content/meal/**'
+permissions:
+  contents: read
+jobs:
+  dogrula:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tanzil'den indir ve karşılaştır
+        run: python3 scripts/meal_kaynak.py --indir
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Meal-kaynak-raporu
+          path: meal-kaynak-raporu.json
+          if-no-files-found: error
