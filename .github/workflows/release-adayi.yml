@@ -6,6 +6,9 @@ on:
     paths:
       - '.github/workflows/release-adayi.yml'
       - 'app/build.gradle.kts'
+      - 'scripts/gercek_sesleri_hazirla.py'
+      - 'scripts/gercek_sesleri_dogrula.py'
+      - 'scripts/test_gercek_ses_kaynagi.py'
 permissions:
   contents: read
 jobs:

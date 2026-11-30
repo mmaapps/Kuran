@@ -17,3 +17,6 @@ Te, Se, Cim, Ha, Ra ve Sin için Ruaa GHAREEB CC BY-SA 4.0 kayıtları hazırlan
 
 ## 26 harf hedefi
 Lâm ve 17 Lingua Libre kaydı eklenmiştir; kaynakların lisansları derlemede kontrol edilir. Ze ve Zı kayıtları yok. APK ve mahreç denetimi bekliyor.
+
+## 28 harf hedefi
+Ze ve Zı için de Ruaa GHAREEB kayıtları ve özgün SHA-1 değerleri eklendi. Artık 28 harf ve 5 vakit için 33 benzersiz APK ses dosyası zorunlu. Yeni derleme ve uzman dinleme bekliyor.

@@ -6,6 +6,7 @@ import pathlib
 import re
 import subprocess
 import tempfile
+import time
 import urllib.parse
 import urllib.request
 
@@ -32,6 +33,8 @@ MORE_LETTERS=[
     ("ra","RAAUDIO.wav","c37d647e248a07bf46199a93e5e6b19b395dca4c","10_ra.m4a"),
     ("sin","Senaudio.wav",None,"12_sin.m4a"),
     ("lam","Lamudio.wav","7f4717812cff57134085e6303947f96fa4871d32","23_lam.m4a"),
+    ("ze","ZaiAUDIO.wav","bb0141467b0c9c996df3793c4864345934c9413c","11_ze.m4a"),
+    ("zi","Dddaudio.wav","b202f30b2ac216f3a30cc3b34c1153a389131c07","17_zi.m4a"),
 ]
 SOURCES.extend((label,commons_path(name),sha,["harf/"+dest],0.5,5)
                for label,name,sha,dest in MORE_LETTERS)
@@ -136,15 +139,17 @@ def audio_duration(path,lo,hi,codec=None):
 def main():
     report=[]
     sources=SOURCES+list(ll_sources())
-    expected={"harf/"+r["ses"] for r in json.loads((ROOT.parent/"content/elifba/harfler.json").read_text(encoding="utf-8"))["harfler"] if r["sira"] not in (11,17)}
+    expected={"harf/"+r["ses"] for r in json.loads((ROOT.parent/"content/elifba/harfler.json").read_text(encoding="utf-8"))["harfler"]}
     expected.update("ezan/"+n+".m4a" for n in ("sabah","ogle","ikindi","aksam","yatsi"))
     all_paths=[n for row in sources for n in row[3]]
-    assert len(all_paths)==len(set(all_paths))==31 and set(all_paths)==expected
+    assert len(all_paths)==len(set(all_paths))==33 and set(all_paths)==expected
     with tempfile.TemporaryDirectory() as tmp:
         p=pathlib.Path(tmp)
         for label,url,sha1,paths,lo,hi in sources:
+            print("Preparing source:",label,flush=True)
+            time.sleep(1.0)
             source=p/(label+".source")
-            subprocess.run(["curl","--fail","--location","--silent","--show-error","--retry","3","--max-time","180","--max-filesize","100000000","--proto","=https","--proto-redir","=https","--user-agent","KuranKerimAudioBuilder/1.0 (https://github.com/mmaapps/Kuran)","-o",str(source),BASE+url],check=True)
+            subprocess.run(["curl","--fail","--location","--silent","--show-error","--retry","4","--max-time","180","--max-filesize","100000000","--proto","=https","--proto-redir","=https","--user-agent","KuranKerimAudioBuilder/1.0 (https://github.com/mmaapps/Kuran)","-o",str(source),BASE+url],check=True)
             raw=source.read_bytes()
             if sha1:assert hashlib.sha1(raw).hexdigest()==sha1,label
             source_seconds=audio_duration(source,lo,hi)
@@ -160,8 +165,8 @@ def main():
                 dest.parent.mkdir(parents=True,exist_ok=True)
                 dest.write_bytes(data)
                 report.append({"path":"assets/ses/"+name,"seconds":seconds,"sha256":hashlib.sha256(data).hexdigest(),"source_sha256":hashlib.sha256(raw).hexdigest(),"source":BASE+url})
-            print(f"{label}: AAC, {seconds:.2f}s, {len(paths)} file(s)")
-    assert len(report)==31
+            print(f"{label}: AAC, {seconds:.2f}s, {len(paths)} file(s)",flush=True)
+    assert len(report)==33
     pathlib.Path("gercek-ses-raporu.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
-    print("26 letter recordings and 5 prayer-time audio files prepared")
+    print("28 letter recordings and 5 prayer-time audio files prepared")
 if __name__=="__main__":main()

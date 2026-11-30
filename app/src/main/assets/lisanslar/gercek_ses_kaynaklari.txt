@@ -11,7 +11,7 @@ Derleme aşamasında aşağıdaki özgün kayıtlar AAC mono 96 kbps biçimine �
   https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm
 - CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
 
-Ezan kayıtlarından görüntü çıkarılmış ve ses biçimi değiştirilmiştir. Kaynaklar uygulamayı destekliyor anlamı çıkarılmamalıdır. Harf adları ayrı harf mahreç eğitiminin yerine geçmez. Kalan Ze ve Zı harfleri için kayıt eklenmemiştir.
+Ezan kayıtlarından görüntü çıkarılmış ve ses biçimi değiştirilmiştir. Kaynaklar uygulamayı destekliyor anlamı çıkarılmamalıdır. Harf adları ayrı harf mahreç eğitiminin yerine geçmez. Tüm 28 harf için ayrı kayıt kaynakları seçilmiştir.
 
 ## Ek 6 harf kaydı — 30 Kasım 2026
 Ruaa GHAREEB, 6–7 Mayıs 2015, özgün kayıtlar, CC BY-SA 4.0.
@@ -45,3 +45,9 @@ AAC dönüşümü dışında içerik değiştirilmez. Bu altı dönüştürülm�
 - 08_dal.m4a: Nehaoua, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Nehaoua-%D8%AF.wav
 - 26_vav.m4a: Spotless Mind1988, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Spotless_Mind1988-%D9%88.wav
 Derlemede her Lingua Libre kaydının özgün dosya adı, kaydın lisans bağlantısı ve özgün dosyanın SHA-1 değeri Commons imageinfo API üzerinden kontrol edilir. Türkçe harf adları kaynak Elif-Ba JSON dosyasında korunur. AAC dönüşümü uygulanır; BY-SA kayıtların dönüştürülmüş sürümleri de CC BY-SA 4.0 ile lisanslanır. Kayıtlar tek harf telaffuzudur; uzman dinlemesi henüz yapılmadı.
+
+## Son iki harf — 30 Kasım 2026
+- Ze: Ruaa GHAREEB, 7 Mayıs 2015, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:ZaiAUDIO.wav ; SHA-1 bb0141467b0c9c996df3793c4864345934c9413c
+- Zı: Ruaa GHAREEB, 8 Mayıs 2015, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Dddaudio.wav ; SHA-1 b202f30b2ac216f3a30cc3b34c1153a389131c07
+  Zı dosyasının harf kimliği, kaynak Wikiversity dersindeki ظ başlığı altındaki doğrudan dosya referansıyla kontrol edildi: https://en.wikiversity.org/wiki/Learn_Arabic_(Language_Of_Quran)/Alphabets
+  İki dönüştürülmüş kayıt da CC BY-SA 4.0 lisansındadır; uzman dinlemesi yapılmadı.

@@ -8,7 +8,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
         assert hashlib.sha256(z.read(name)).hexdigest()==row["sha256"],name
         print("Verified APK audio:",name)
 catalog=json.loads(Path("app/src/main/assets/content/elifba/harfler.json").read_text(encoding="utf-8"))
-expected={"assets/ses/harf/"+r["ses"] for r in catalog["harfler"] if r["sira"] not in (11,17)}
+expected={"assets/ses/harf/"+r["ses"] for r in catalog["harfler"]}
 expected.update("assets/ses/ezan/"+n+".m4a" for n in ("sabah","ogle","ikindi","aksam","yatsi"))
-assert len(report)==len(expected)==31
+assert len(report)==len(expected)==33
 assert {r["path"] for r in report}==expected
