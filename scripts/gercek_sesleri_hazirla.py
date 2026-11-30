@@ -5,6 +5,8 @@ import json
 import pathlib
 import subprocess
 import tempfile
+import urllib.parse
+import urllib.request
 
 ROOT=pathlib.Path("app/src/main/assets/ses")
 BASE="https://upload.wikimedia.org/wikipedia/commons/"
@@ -17,7 +19,7 @@ SOURCES=[
 # Wikimedia's original file storage path is derived from the exact file name.
 def commons_path(name):
     digest=hashlib.md5(name.encode("utf-8")).hexdigest()
-    return digest[0]+"/"+digest[:2]+"/"+name
+    return digest[0]+"/"+digest[:2]+"/"+urllib.parse.quote(name,safe="")
 
 # Ruaa GHAREEB, CC BY-SA 4.0. Exact original file names checked against Commons.
 # No guessed or ambiguous recordings (e.g. Dalp.wav is inconsistently labeled).
@@ -28,9 +30,66 @@ MORE_LETTERS=[
     ("ha","Haaudio.wav","906a01f5196c3888bd835cb0cc1dcbbf41fcf10f","06_ha.m4a"),
     ("ra","RAAUDIO.wav","c37d647e248a07bf46199a93e5e6b19b395dca4c","10_ra.m4a"),
     ("sin","Senaudio.wav",None,"12_sin.m4a"),
+    ("lam","Lamudio.wav","7f4717812cff57134085e6303947f96fa4871d32","23_lam.m4a"),
 ]
 SOURCES.extend((label,commons_path(name),sha,["harf/"+dest],0.5,5)
                for label,name,sha,dest in MORE_LETTERS)
+
+# Lingua Libre exact transcription filenames from Commons, per-file license
+# and original file checksum checked through the official imageinfo API.
+LL_LETTERS=[
+    ["hi","خ","07_hi.m4a","AlNatiq","CC0"],
+    ["zel","ذ","09_zel.m4a","AlNatiq","CC0"],
+    ["shin","ش","13_sin.m4a","AlNatiq","CC0"],
+    ["sad","ص","14_sad.m4a","AlNatiq","CC0"],
+    ["dad","ض","15_dad.m4a","AlNatiq","CC0"],
+    ["ti","ط","16_ti.m4a","AlNatiq","CC0"],
+    ["ayn","ع","18_ayn.m4a","AlNatiq","CC0"],
+    ["gayn","غ","19_gayn.m4a","AlNatiq","CC0"],
+    ["fe","ف","20_fe.m4a","AlNatiq","CC0"],
+    ["kaf","ق","21_kaf.m4a","AlNatiq","CC0"],
+    ["kef","ك","22_kef.m4a","AlNatiq","CC0"],
+    ["mim","م","24_mim.m4a","AlNatiq","CC0"],
+    ["nun","ن","25_nun.m4a","AlNatiq","CC0"],
+    ["he","ه","27_he.m4a","AlNatiq","CC0"],
+    ["ye","ي","28_ye.m4a","AlNatiq","CC0"],
+    ["dal","د","08_dal.m4a","Nehaoua","CC BY-SA 4.0"],
+    ["vav","و","26_vav.m4a","Spotless Mind1988","CC BY-SA 4.0"],
+]
+def ll_sources():
+    names={}
+    catalog=json.loads((ROOT.parent/"content/elifba/harfler.json").read_text(encoding="utf-8"))
+    actual={r["ses"]:r["harf"] for r in catalog["harfler"]}
+    assert len(actual)==28
+    for label,letter,dest,speaker,license in LL_LETTERS:
+        assert actual[dest]==letter,(dest,letter)
+        name="LL-Q13955 (ara)-"+speaker+"-"+letter+".wav"
+        names["File:"+name]=(label,letter,dest,speaker,license)
+    query=urllib.parse.urlencode({"action":"query","format":"json","formatversion":"2","prop":"imageinfo","iiprop":"url|sha1|extmetadata","titles":"|".join(names)})
+    req=urllib.request.Request("https://commons.wikimedia.org/w/api.php?"+query,headers={"User-Agent":"KuranKerimAudioBuilder/1.0 (https://github.com/mmaapps/Kuran)"})
+    with urllib.request.urlopen(req,timeout=60) as response:
+        payload=json.load(response)
+    assert "error" not in payload,payload
+    found=set()
+    for page in payload["query"]["pages"]:
+        title=page["title"]
+        assert title in names and not page.get("missing"),title
+        label,letter,dest,speaker,license=names[title]
+        info=page["imageinfo"][0]
+        metadata=info["extmetadata"]
+        url=metadata["LicenseUrl"]["value"].replace("http://","https://").rstrip("/")
+        expected="https://creativecommons.org/publicdomain/zero/1.0" if license=="CC0" else "https://creativecommons.org/licenses/by-sa/4.0"
+        assert url==expected,(title,url)
+        sha=info["sha1"]
+        if len(sha)!=40:sha=f"{int(sha,36):040x}"
+        assert len(sha)==40 and all(x in "0123456789abcdef" for x in sha),title
+        name=title.removeprefix("File:").replace(" ","_")
+        remote=commons_path(name)
+        assert urllib.parse.unquote(info["url"])==BASE+urllib.parse.unquote(remote),(title,info["url"])
+        found.add(title)
+        yield label,remote,sha,["harf/"+dest],0.3,5
+    assert found==set(names),(set(names)-found)
+
 def probe(path):
     return json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(path)]))
 def audio_duration(path,lo,hi,codec=None):
@@ -43,9 +102,14 @@ def audio_duration(path,lo,hi,codec=None):
     return duration
 def main():
     report=[]
+    sources=SOURCES+list(ll_sources())
+    expected={"harf/"+r["ses"] for r in json.loads((ROOT.parent/"content/elifba/harfler.json").read_text(encoding="utf-8"))["harfler"] if r["sira"] not in (11,17)}
+    expected.update("ezan/"+n+".m4a" for n in ("sabah","ogle","ikindi","aksam","yatsi"))
+    all_paths=[n for row in sources for n in row[3]]
+    assert len(all_paths)==len(set(all_paths))==31 and set(all_paths)==expected
     with tempfile.TemporaryDirectory() as tmp:
         p=pathlib.Path(tmp)
-        for label,url,sha1,paths,lo,hi in SOURCES:
+        for label,url,sha1,paths,lo,hi in sources:
             source=p/(label+".source")
             subprocess.run(["curl","--fail","--location","--silent","--show-error","--retry","3","--max-time","180","--max-filesize","100000000","--proto","=https","--proto-redir","=https","--user-agent","KuranKerimAudioBuilder/1.0 (https://github.com/mmaapps/Kuran)","-o",str(source),BASE+url],check=True)
             raw=source.read_bytes()
@@ -64,7 +128,7 @@ def main():
                 dest.write_bytes(data)
                 report.append({"path":"assets/ses/"+name,"seconds":seconds,"sha256":hashlib.sha256(data).hexdigest(),"source_sha256":hashlib.sha256(raw).hexdigest(),"source":BASE+url})
             print(f"{label}: AAC, {seconds:.2f}s, {len(paths)} file(s)")
-    assert len(report)==13
+    assert len(report)==31
     pathlib.Path("gercek-ses-raporu.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
-    print("8 letter recordings and 5 prayer-time audio files prepared")
+    print("26 letter recordings and 5 prayer-time audio files prepared")
 if __name__=="__main__":main()

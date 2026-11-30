@@ -11,7 +11,7 @@ Derleme aşamasında aşağıdaki özgün kayıtlar AAC mono 96 kbps biçimine �
   https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm
 - CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
 
-Ezan kayıtlarından görüntü çıkarılmış ve ses biçimi değiştirilmiştir. Kaynaklar uygulamayı destekliyor anlamı çıkarılmamalıdır. Harf adları ayrı harf mahreç eğitiminin yerine geçmez. Kalan 20 harf için kayıt eklenmemiştir.
+Ezan kayıtlarından görüntü çıkarılmış ve ses biçimi değiştirilmiştir. Kaynaklar uygulamayı destekliyor anlamı çıkarılmamalıdır. Harf adları ayrı harf mahreç eğitiminin yerine geçmez. Kalan Ze ve Zı harfleri için kayıt eklenmemiştir.
 
 ## Ek 6 harf kaydı — 30 Kasım 2026
 Ruaa GHAREEB, 6–7 Mayıs 2015, özgün kayıtlar, CC BY-SA 4.0.
@@ -23,3 +23,25 @@ https://creativecommons.org/licenses/by-sa/4.0/
 - 10_ra.m4a: https://commons.wikimedia.org/wiki/File:RAAUDIO.wav
 - 12_sin.m4a: https://commons.wikimedia.org/wiki/File:Senaudio.wav
 AAC dönüşümü dışında içerik değiştirilmez. Bu altı dönüştürülmüş ses dosyası da CC BY-SA 4.0 lisansıyla paylaşılır; bu lisans diğer bağımsız uygulama bileşenlerinin lisansını değiştirmez. Kaynak ve harf kimliği sayfa açıklamaları ve eğitim materyalinden kontrol edildi, uzman dinlemesi yapılmadı.
+
+## 18 ek kayıt — 30 Kasım 2026
+- Lâm: Ruaa GHAREEB, 8 Mayıs 2015, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Lamudio.wav
+- Lingua Libre, AlNatiq: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/ ; Nehaoua ve Spotless Mind1988: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ . Kaynak sayfalar:
+- 07_hi.m4a: AlNatiq, CC0, https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-%D8%AE.wav
+- 09_zel.m4a: AlNatiq, CC0, https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-%D8%B0.wav
+- 13_sin.m4a: AlNatiq, CC0, https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-%D8%B4.wav
+- 14_sad.m4a: AlNatiq, CC0, https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-%D8%B5.wav
+- 15_dad.m4a: AlNatiq, CC0, https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-%D8%B6.wav
+- 16_ti.m4a: AlNatiq, CC0, https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-%D8%B7.wav
+- 18_ayn.m4a: AlNatiq, CC0, https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-%D8%B9.wav
+- 19_gayn.m4a: AlNatiq, CC0, https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-%D8%BA.wav
+- 20_fe.m4a: AlNatiq, CC0, https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-%D9%81.wav
+- 21_kaf.m4a: AlNatiq, CC0, https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-%D9%82.wav
+- 22_kef.m4a: AlNatiq, CC0, https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-%D9%83.wav
+- 24_mim.m4a: AlNatiq, CC0, https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-%D9%85.wav
+- 25_nun.m4a: AlNatiq, CC0, https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-%D9%86.wav
+- 27_he.m4a: AlNatiq, CC0, https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-%D9%87.wav
+- 28_ye.m4a: AlNatiq, CC0, https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-%D9%8A.wav
+- 08_dal.m4a: Nehaoua, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Nehaoua-%D8%AF.wav
+- 26_vav.m4a: Spotless Mind1988, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Spotless_Mind1988-%D9%88.wav
+Derlemede her Lingua Libre kaydının özgün dosya adı, kaydın lisans bağlantısı ve özgün dosyanın SHA-1 değeri Commons imageinfo API üzerinden kontrol edilir. Türkçe harf adları kaynak Elif-Ba JSON dosyasında korunur. AAC dönüşümü uygulanır; BY-SA kayıtların dönüştürülmüş sürümleri de CC BY-SA 4.0 ile lisanslanır. Kayıtlar tek harf telaffuzudur; uzman dinlemesi henüz yapılmadı.

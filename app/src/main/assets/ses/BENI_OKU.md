@@ -14,3 +14,6 @@ Derlemede `scripts/gercek_sesleri_hazirla.py` ile hazırlanır. Kaynak ve lisans
 
 ## Ek harfler
 Te, Se, Cim, Ha, Ra ve Sin için Ruaa GHAREEB CC BY-SA 4.0 kayıtları hazırlanır. 8 harf hedefi; APK ve dinleme doğrulaması bekliyor. Dönüştürülmüş kayıtlar aynı lisansla sunulur.
+
+## 26 harf hedefi
+Lâm ve 17 Lingua Libre kaydı eklenmiştir; kaynakların lisansları derlemede kontrol edilir. Ze ve Zı kayıtları yok. APK ve mahreç denetimi bekliyor.
