@@ -18,6 +18,8 @@ import androidx.core.content.ContextCompat
 import com.atasoyyazilim.kurankerim.MainActivity
 import com.atasoyyazilim.kurankerim.R
 import com.atasoyyazilim.kurankerim.data.IcerikDeposu
+import com.atasoyyazilim.kurankerim.data.MealDeposu
+import com.atasoyyazilim.kurankerim.data.MealKaynagi
 import com.atasoyyazilim.kurankerim.data.MushafVerisi
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -77,10 +79,11 @@ class TilavetServisi:Service(){
                 if(motor!=null)uygulaBekleyen() else if(hazirlik==null){
                     hazirlik=scope.launch{
                         val v=withContext(Dispatchers.IO){runCatching{IcerikDeposu(applicationContext).mushaf()}.getOrNull()}
+                        val meal=withContext(Dispatchers.IO){runCatching{MealDeposu.oku(applicationContext,MealKaynagi.DIYANET)}.getOrNull()}
                         if(v==null){bitir();return@launch}
                         if(kapaniyor)return@launch
                         veri=v
-                        val e=TilavetOynatici(applicationContext,v)
+                        val e=TilavetOynatici(applicationContext,v){s,a->meal?.grup(s,a)}
                         motor=e
                         uygulaBekleyen()
                         gozlem=scope.launch{
@@ -90,7 +93,7 @@ class TilavetServisi:Service(){
                 }
             }
             DURAKLAT->duraklat()
-            DEGISTIR,ONCEKI,SONRAKI->komut(action)
+            DEGISTIR,ONCEKI,SONRAKI,TEKRAR->komut(action)
             DURDUR->bitir()
             else->bitir()
         }
@@ -103,13 +106,14 @@ class TilavetServisi:Service(){
         if(EzanServisi.durum.value!=null){bitir();return}
         val s=i.getIntExtra("sure",0);val a=i.getIntExtra("ayet",0)
         if(veri?.ayet(s,a)==null){bitir();return}
-        motor?.oynat(s,a,i.getLongExtra("ms",0L).coerceAtLeast(0L))
+        val mod=if(i.getIntExtra("mod",0)==1)OynatmaModu.MEAL else OynatmaModu.TILAVET
+        motor?.oynat(s,a,i.getLongExtra("ms",0L).coerceAtLeast(0L),mod,i.getBooleanExtra("tek",false))
     }
     private fun komut(action:String?){
         if(kapaniyor)return
         if(EzanServisi.durum.value!=null){duraklat();return}
         val e=motor?:return
-        when(action){DEGISTIR->e.degistir();ONCEKI->e.onceki();SONRAKI->e.sonraki()}
+        when(action){DEGISTIR->e.degistir();ONCEKI->e.onceki();SONRAKI->e.sonraki();TEKRAR->e.tekrarDegistir()}
     }
     private fun duraklat(){
         if(kapaniyor)return
@@ -126,12 +130,18 @@ class TilavetServisi:Service(){
         val s=veri?.sureler?.getOrNull(d.sure-1)?.latinAd?:getString(R.string.tilavet_kanal)
         return getString(R.string.tilavet_bildirim_baslik,s,d.ayet)
     }
+    private fun altMetin(d:TilavetDurumu):String=when{
+        d.hata&&d.mealYok->getString(R.string.meal_ses_yok_kisa)
+        d.hata->getString(R.string.tilavet_hata)
+        d.faz==TilavetKurallari.Faz.MEAL->getString(R.string.meal_ses_okuyan)
+        else->d.hafiz.ad
+    }
     private fun bildirim(d:TilavetDurumu):Notification{
         val caliyor=d.caliyor||d.hazirlaniyor
         return Notification.Builder(this,KANAL)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle(baslik(d))
-            .setContentText(getString(if(d.hata)R.string.tilavet_hata else R.string.tilavet_hafiz))
+            .setContentText(altMetin(d))
             .setContentIntent(ac())
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setOnlyAlertOnce(true)
@@ -149,12 +159,12 @@ class TilavetServisi:Service(){
     }
     private fun guncelle(d:TilavetDurumu){
         _durum.value=d
-        val meta=baslik(d)+":"+d.toplam
+        val meta=baslik(d)+":"+d.toplam+":"+altMetin(d)
         if(meta!=sonMeta){
             sonMeta=meta
             oturum.setMetadata(MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE,baslik(d))
-                .putString(MediaMetadata.METADATA_KEY_ARTIST,getString(R.string.tilavet_hafiz))
+                .putString(MediaMetadata.METADATA_KEY_ARTIST,altMetin(d))
                 .putLong(MediaMetadata.METADATA_KEY_DURATION,d.toplam)
                 .build())
         }
@@ -204,21 +214,24 @@ class TilavetServisi:Service(){
         private const val ONCEKI="tilavet.onceki"
         private const val SONRAKI="tilavet.sonraki"
         private const val DURDUR="tilavet.durdur"
+        private const val TEKRAR="tilavet.tekrar"
         private const val KANAL="tilavet_oynatma"
         private const val ID=25
         private var aktif:TilavetServisi?=null
         private val _durum=MutableStateFlow(TilavetDurumu())
         val durum=_durum.asStateFlow()
-        fun oynat(c:Context,s:Int,a:Int,ms:Long=0){
+        fun oynat(c:Context,s:Int,a:Int,ms:Long=0,mod:OynatmaModu=OynatmaModu.TILAVET,tek:Boolean=false){
             if(EzanServisi.durum.value!=null)return
             try{ContextCompat.startForegroundService(c,Intent(c,TilavetServisi::class.java).setAction(BASLAT)
-                .putExtra("sure",s).putExtra("ayet",a).putExtra("ms",ms))}
+                .putExtra("sure",s).putExtra("ayet",a).putExtra("ms",ms)
+                .putExtra("mod",if(mod==OynatmaModu.MEAL)1 else 0).putExtra("tek",tek))}
             catch(_:Exception){_durum.value=TilavetDurumu(sure=s,ayet=a,hata=true)}
         }
         fun duraklat(){aktif?.duraklat()}
         fun degistir(){aktif?.komut(DEGISTIR)}
         fun onceki(){aktif?.komut(ONCEKI)}
         fun sonraki(){aktif?.komut(SONRAKI)}
+        fun tekrar(){aktif?.komut(TEKRAR)}
         fun varMi()=aktif!=null
     }
 }

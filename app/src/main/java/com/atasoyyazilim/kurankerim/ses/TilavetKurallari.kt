@@ -7,4 +7,19 @@ object TilavetKurallari {
         return ayetSayilari.take(sure-1).sum()+ayet
     }
     fun adres(no:Int):String?=no.takeIf{it in 1..6236}?.let{"https://cdn.islamic.network/quran/audio/128/ar.alafasy/$it.mp3"}
+
+    /** Âyet sonu davranışı: tilâvetten sonra meal, tekrar veya sonraki âyet. */
+    enum class Faz { TILAVET, MEAL }
+    sealed class Sonraki {
+        data object MealCal : Sonraki()
+        data object Tekrarla : Sonraki()
+        data object Bitir : Sonraki()
+        data object SonrakiAyet : Sonraki()
+    }
+    fun ayetSonu(faz:Faz,mealSesli:Boolean,mealVar:Boolean,tekrar:Boolean,tek:Boolean,sonAyet:Boolean):Sonraki=when{
+        faz==Faz.TILAVET&&mealSesli&&mealVar->Sonraki.MealCal
+        tekrar->Sonraki.Tekrarla
+        tek||sonAyet->Sonraki.Bitir
+        else->Sonraki.SonrakiAyet
+    }
 }
