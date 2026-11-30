@@ -41,7 +41,7 @@ jobs:
           curl -fLsS --retry 2 --max-time 60 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3' -o "$RUNNER_TEMP/alafasy-test.mp3"
           ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of default=noprint_wrappers=1 "$RUNNER_TEMP/alafasy-test.mp3" | grep -F 'codec_name=mp3'
 
-      - name: Ses kaynağı URL güvenlik testleri
+      - name: Ses kaynağı URL ve lisans güvenlik testleri
         run: cd scripts && python3 -m unittest test_gercek_ses_kaynagi.py
       - name: Gerçek harf ve ezan kayıtlarını hazırla
         run: python3 scripts/gercek_sesleri_hazirla.py

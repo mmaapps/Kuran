@@ -3,6 +3,7 @@
 import hashlib
 import json
 import pathlib
+import re
 import subprocess
 import tempfile
 import urllib.parse
@@ -65,6 +66,22 @@ def source_url_matches(url,remote):
             and not actual.fragment
             and urllib.parse.unquote(actual.path)==urllib.parse.unquote(expected.path))
 
+def license_url_matches(url,license):
+    """Accept equivalent localized CC deed/legalcode links, not other licenses."""
+    expected={"CC0":"/publicdomain/zero/1.0","CC BY-SA 4.0":"/licenses/by-sa/4.0"}.get(license)
+    if expected is None or not isinstance(url,str):
+        return False
+    actual=urllib.parse.urlsplit(url)
+    if actual.scheme not in ("http","https") or actual.netloc!="creativecommons.org" or actual.fragment:
+        return False
+    path=urllib.parse.unquote(actual.path).rstrip("/")
+    if path==expected:
+        return True
+    if not path.startswith(expected+"/"):
+        return False
+    suffix=path[len(expected)+1:]
+    return re.fullmatch(r"(?:deed|legalcode)(?:\.[a-zA-Z]{2,8}(?:[-_][a-zA-Z0-9]{2,8})*)?",suffix) is not None
+
 def ll_sources():
     names={}
     catalog=json.loads((ROOT.parent/"content/elifba/harfler.json").read_text(encoding="utf-8"))
@@ -80,24 +97,31 @@ def ll_sources():
         payload=json.load(response)
     assert "error" not in payload,payload
     found=set()
+    verified=[]
+    errors=[]
     for page in payload["query"]["pages"]:
-        title=page["title"]
-        assert title in names and not page.get("missing"),title
-        label,letter,dest,speaker,license=names[title]
-        info=page["imageinfo"][0]
-        metadata=info["extmetadata"]
-        url=metadata["LicenseUrl"]["value"].replace("http://","https://").rstrip("/")
-        expected="https://creativecommons.org/publicdomain/zero/1.0" if license=="CC0" else "https://creativecommons.org/licenses/by-sa/4.0"
-        assert url==expected,(title,url)
-        sha=info["sha1"]
-        if len(sha)!=40:sha=f"{int(sha,36):040x}"
-        assert len(sha)==40 and all(x in "0123456789abcdef" for x in sha),title
-        name=title.removeprefix("File:").replace(" ","_")
-        remote=commons_path(name)
-        assert source_url_matches(info["url"],remote),(title,info["url"])
-        found.add(title)
-        yield label,remote,sha,["harf/"+dest],0.3,5
-    assert found==set(names),(set(names)-found)
+        title=page.get("title","?")
+        try:
+            assert title in names and "missing" not in page and title not in found,title
+            label,letter,dest,speaker,license=names[title]
+            info=page["imageinfo"][0]
+            metadata=info["extmetadata"]
+            url=metadata["LicenseUrl"]["value"]
+            assert license_url_matches(url,license),("license",title,url,license)
+            sha=info["sha1"].lower()
+            if len(sha)!=40:sha=f"{int(sha,36):040x}"
+            assert len(sha)==40 and all(x in "0123456789abcdef" for x in sha),title
+            name=title.removeprefix("File:").replace(" ","_")
+            remote=commons_path(name)
+            assert source_url_matches(info["url"],remote),("source",title,info["url"])
+            found.add(title)
+            verified.append((label,remote,sha,["harf/"+dest],0.3,5))
+            print("Source metadata verified:",title,license,flush=True)
+        except (AssertionError,KeyError,ValueError,TypeError,IndexError) as exc:
+            errors.append(f"{title}: {type(exc).__name__}: {exc}")
+    if found!=set(names):errors.append("Missing verified metadata: "+repr(sorted(set(names)-found)))
+    if errors:raise ValueError("Source metadata validation errors:\n"+"\n".join(errors))
+    yield from verified
 
 def probe(path):
     return json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(path)]))
