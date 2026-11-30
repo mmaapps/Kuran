@@ -255,7 +255,7 @@ private fun Okuyucu(veri: MushafVerisi, ilk: Yuklenen, depo: KaldigimYer, geri: 
     }
     fun yerImi(i: Int) {
         val a = ayetler[i]
-        scope.launch { withContext(NonCancellable) { depo.ayetYerImiDegistir(a.sure, a.no) } }
+        scope.launch { withContext(NonCancellable) { depo.ayetYerImiDegistir(a.sure, a.no) { s, n -> veri.sayfaNo(s, n) } } }
     }
     val pano = LocalClipboardManager.current
 

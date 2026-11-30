@@ -62,12 +62,21 @@ class KaldigimYer(private val context: Context) {
 
     /** Âyet yer imleri "sûre:âyet" biçiminde. */
     val ayetYerImleri: Flow<Set<String>> = context.kaldigimYerDeposu.data.map { it[Anahtar.ayetIm] ?: emptySet() }
-    suspend fun ayetYerImiDegistir(sure: Int, ayet: Int) {
+    /**
+     * Âyet yer imi; Hatim ekranındaki sayfa yer imleri de güncel tutulur: sayfada en az bir âyet
+     * işaretliyse sayfa listede kalır. [sayfaBul] âyetin Mushaf sayfasını verir.
+     */
+    suspend fun ayetYerImiDegistir(sure: Int, ayet: Int, sayfaBul: (Int, Int) -> Int?) {
         require(sure in 1..114 && ayet in 1..286)
         context.kaldigimYerDeposu.edit {
             val once = it[Anahtar.ayetIm] ?: emptySet()
             val id = "$sure:$ayet"
-            it[Anahtar.ayetIm] = if (id in once) once - id else once + id
+            val yeni = if (id in once) once - id else once + id
+            it[Anahtar.ayetIm] = yeni
+            val sayfa = sayfaBul(sure, ayet) ?: return@edit
+            val sayfadaVar = yeni.any { k -> k.split(':').let { p -> p.size == 2 && sayfaBul(p[0].toInt(), p[1].toInt()) == sayfa } }
+            val sayfalar = it[Anahtar.mushafIm] ?: emptySet()
+            it[Anahtar.mushafIm] = if (sayfadaVar) sayfalar + sayfa.toString() else if (id in once) sayfalar - sayfa.toString() else sayfalar
         }
     }
 
