@@ -41,6 +41,21 @@ jobs:
           curl -fLsS --retry 2 --max-time 60 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3' -o "$RUNNER_TEMP/alafasy-test.mp3"
           ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of default=noprint_wrappers=1 "$RUNNER_TEMP/alafasy-test.mp3" | grep -F 'codec_name=mp3'
 
+      - name: Hâfız kaynakları (Husarî, Abdulbasit mücevved) gerçek istek ve ffprobe
+        run: |
+          set -euo pipefail
+          for u in 'https://cdn.islamic.network/quran/audio/128/ar.husary/262.mp3' 'https://everyayah.com/data/Abdul_Basit_Mujawwad_128kbps/002255.mp3'; do
+            curl -fLsS --retry 3 --retry-delay 3 --max-time 120 "$u" -o "$RUNNER_TEMP/hafiz.mp3"
+            ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of default=noprint_wrappers=1 "$RUNNER_TEMP/hafiz.mp3" | grep -F 'codec_name=mp3'
+            S="$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$RUNNER_TEMP/hafiz.mp3")"
+            echo "$u süre=$S"
+            python3 -c "import sys; sys.exit(0 if float('$S') > 5 else 1)"
+          done
+      - name: Türkçe meal metni (Tanzil, pinli SHA-256) ve meal betik testleri
+        run: |
+          set -euo pipefail
+          python3 scripts/meal_kaynak.py
+          (cd scripts && python3 -m unittest -v test_meal.py)
       - name: Ses kaynağı URL ve lisans güvenlik testleri
         run: cd scripts && python3 -m unittest test_gercek_ses_kaynagi.py
       - name: Gerçek harf ve ezan kayıtlarını hazırla
@@ -96,6 +111,15 @@ jobs:
         run: |
           python3 scripts/gercek_sesleri_dogrula.py KuranKerim-debug.apk
           python3 scripts/turkce_ses_dogrula.py KuranKerim-debug.apk
+          python3 - <<'PY'
+          import zipfile, hashlib
+          from pathlib import Path
+          with zipfile.ZipFile('KuranKerim-debug.apk') as z:
+              for path in ('assets/content/meal/tr.diyanet.txt', 'assets/content/meal/tr.yazir.txt', 'assets/lisanslar/meal_kaynagi.txt'):
+                  actual = z.read(path)
+                  assert actual == (Path('app/src/main') / path).read_bytes(), path
+                  print(path, hashlib.sha256(actual).hexdigest())
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: KuranKerim-debug

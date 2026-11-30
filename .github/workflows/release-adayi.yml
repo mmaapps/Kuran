@@ -11,6 +11,8 @@ on:
       - 'scripts/test_gercek_ses_kaynagi.py'
       - 'scripts/turkce_ses_*.py'
       - 'scripts/test_turkce_ses.py'
+      - 'scripts/meal_*.py'
+      - 'app/src/main/assets/content/meal/**'
       - 'app/src/main/java/com/atasoyyazilim/kurankerim/ses/**'
 permissions:
   contents: read
@@ -40,6 +42,21 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
+      - name: Hâfız kaynakları (Husarî, Abdulbasit mücevved) gerçek istek ve ffprobe
+        run: |
+          set -euo pipefail
+          for u in 'https://cdn.islamic.network/quran/audio/128/ar.husary/262.mp3' 'https://everyayah.com/data/Abdul_Basit_Mujawwad_128kbps/002255.mp3'; do
+            curl -fLsS --retry 3 --retry-delay 3 --max-time 120 "$u" -o "$RUNNER_TEMP/hafiz.mp3"
+            ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of default=noprint_wrappers=1 "$RUNNER_TEMP/hafiz.mp3" | grep -F 'codec_name=mp3'
+            S="$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$RUNNER_TEMP/hafiz.mp3")"
+            echo "$u süre=$S"
+            python3 -c "import sys; sys.exit(0 if float('$S') > 5 else 1)"
+          done
+      - name: Türkçe meal metni (Tanzil, pinli SHA-256) ve meal betik testleri
+        run: |
+          set -euo pipefail
+          python3 scripts/meal_kaynak.py
+          (cd scripts && python3 -m unittest -v test_meal.py)
       - name: Ses kaynağı URL ve lisans güvenlik testleri
         run: cd scripts && python3 -m unittest test_gercek_ses_kaynagi.py
       - name: Gerçek harf ve ezan kayıtlarını hazırla
@@ -88,7 +105,7 @@ jobs:
           import zipfile, hashlib
           from pathlib import Path
           with zipfile.ZipFile('candidate/KuranKerim-release-aday.apk') as z:
-              for path in ('assets/content/quran/quran-uthmani.xml','assets/content/quran/quran-data.xml','res/font/kfgqpc_hafs.ttf'):
+              for path in ('assets/content/quran/quran-uthmani.xml','assets/content/quran/quran-data.xml','res/font/kfgqpc_hafs.ttf','assets/content/meal/tr.diyanet.txt','assets/content/meal/tr.yazir.txt'):
                   actual = z.read(path)
                   expected = (Path('app/src/main') / path).read_bytes()
                   assert actual == expected, path
