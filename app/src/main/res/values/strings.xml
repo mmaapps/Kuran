@@ -278,7 +278,7 @@
     <string name="ayar_tilavet">Tilâvet sesi (tüm Kur’an)</string>
     <string name="ayar_tilavet_adet">%1$d / 6236 âyet kaydı · cihazda kayıtlı</string>
     <string name="ayar_harf_ezan">Harf sesleri ve ezan sesleri</string>
-    <string name="ayar_harf_ezan_adet">%1$d / 28 harf · %2$d / 5 vakit + kısa âyetler</string>
+    <string name="ayar_harf_ezan_adet">%1$d / 28 harf · %2$d / 5 vakit</string>
     <string name="ayar_tts">Hadis, ilmihal sesli okuma</string>
     <string name="ayar_tts_alt">Telefonun Türkçe sesiyle, internetsiz</string>
     <string name="ayar_yuklu">Yüklü</string>
@@ -314,7 +314,7 @@
     <string name="hk_ses_yok">Kayıt henüz eklenmedi</string>
     <string name="hk_izin">İzin bekliyor</string>
     <string name="hk_tilavet_detay">Mishary Rashid Alafasy tilâveti Al Quran Cloud (alquran.cloud) üzerinden kişisel ve eğitim amaçlı dinlenebilir. Kayıt hakları hâfıza aittir. Ticari yayın izni doğrulanmadı.</string>
-    <string name="hk_ezan_detay">Müezzin kaydı ve kullanım izni henüz doğrulanmadı.</string>
+    <string name="hk_ezan_detay">Sabah: Islamic Center Malmö, Besim Azemi, CC BY 3.0. Diğer dört vakit: Seyfula Islam, Mescid-i Haram kaydı, CC BY 3.0. Wikimedia Commons kaynakları; AAC dönüşümü. Dinleme kontrolü bekliyor.</string>
     <string name="hk_vakit_alan">Namaz vakitleri</string>
     <string name="hk_vakit_ad">Türkiye hesaplama yöntemi</string>
     <string name="hk_acik_kaynak">Açık kaynak</string>
@@ -348,4 +348,8 @@
     <string name="tilavet_kanal">Kur’an tilâveti</string>
     <string name="tilavet_bildirim_baslik">%1$s · %2$d. âyet</string>
     <string name="tilavet_durdur">Durdur</string>
+    <string name="hk_ezan_kaynak">Malmö ve Mescid-i Haram kayıtları</string>
+    <string name="hk_harf_alan">Elif-Ba sesleri</string>
+    <string name="hk_harf_kaynak">Escuela Internacional de Árabe</string>
+    <string name="hk_harf_detay">Elif ve Be harf adları: Eiarabe, Wikimedia Commons, CC BY 4.0. AAC dönüşümü. 26 harf ve mahreç kontrolü bekliyor.</string>
 </resources>

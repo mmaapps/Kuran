@@ -8,3 +8,6 @@
 - Biçim: AAC (.m4a), mono, 64 kbps yeterli. Sessizlik baş/sondan kırpılır, ses seviyesi eşitlenir.
 - İzni gelmeyen dosya bu klasöre KONMAZ. Dosya yoksa uygulama sessizce sadece bildirim/metin gösterir.
 - Tilâvet sesleri burada değil, `quran_audio` asset pack modülündedir.
+
+## 30 Kasım 2026 — açık lisanslı kayıtlar
+Derlemede `scripts/gercek_sesleri_hazirla.py` ile hazırlanır. Kaynak ve lisanslar `lisanslar/gercek_ses_kaynaklari.txt` dosyasındadır. Elif, Be ve 5 vakit için 2 ezan kaydı seçildi. Dinleme doğrulaması bekliyor; kalan harfler yok.

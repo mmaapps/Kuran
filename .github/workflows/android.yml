@@ -30,7 +30,7 @@ jobs:
       - name: Ses doğrulama aracını hazırla
         run: |
           set -euo pipefail
-          if ! command -v ffprobe >/dev/null 2>&1; then
+          if ! command -v ffprobe >/dev/null 2>&1 || ! command -v ffmpeg >/dev/null 2>&1; then
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
@@ -41,6 +41,13 @@ jobs:
           curl -fLsS --retry 2 --max-time 60 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3' -o "$RUNNER_TEMP/alafasy-test.mp3"
           ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of default=noprint_wrappers=1 "$RUNNER_TEMP/alafasy-test.mp3" | grep -F 'codec_name=mp3'
 
+      - name: Gerçek harf ve ezan kayıtlarını hazırla
+        run: python3 scripts/gercek_sesleri_hazirla.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Gercek-ses-raporu
+          path: gercek-ses-raporu.json
+          if-no-files-found: error
       - name: Mushaf veri katmanı birim testleri
         run: gradle :app:testDebugUnitTest --stacktrace
 
@@ -70,6 +77,8 @@ jobs:
           unzip -o kurankerim.apks universal.apk
           mv universal.apk KuranKerim-debug.apk
 
+      - name: APK içindeki gerçek sesleri doğrula
+        run: python3 scripts/gercek_sesleri_dogrula.py KuranKerim-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: KuranKerim-debug

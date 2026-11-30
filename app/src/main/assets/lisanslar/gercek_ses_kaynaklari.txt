@@ -1,0 +1,14 @@
+# Gerçek harf ve ezan kayıtları
+
+Derleme aşamasında aşağıdaki özgün kayıtlar AAC mono 96 kbps biçimine çevrilir. İçerik kesilmez, hız değiştirilmez. Uzman dinleme ve gerçek cihaz denetimi bekliyor.
+
+- Elif ve Be harf adları: Escuela Internacional de Árabe (Eiarabe), CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  - https://commons.wikimedia.org/wiki/File:Letra_alif_por_la_Escuela_Internacional_de_%C3%81rabe.ogg
+  - https://commons.wikimedia.org/wiki/File:Letra_ba%27_por_la_Escuela_Internacional_de_%C3%81rabe.ogg
+- Sabah ezanı: Islamic Center Malmö, müezzin Besim Azemi, 19 Ağustos 2012, CC BY 3.0.
+  https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm
+- Öğle, ikindi, akşam, yatsı: aynı Mescid-i Haram saha kaydı, Seyfula Islam, 21 Ocak 2013, CC BY 3.0. Müezzin adı kaynakta belirtilmemiştir.
+  https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm
+- CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+
+Ezan kayıtlarından görüntü çıkarılmış ve ses biçimi değiştirilmiştir. Kaynaklar uygulamayı destekliyor anlamı çıkarılmamalıdır. Harf adları ayrı harf mahreç eğitiminin yerine geçmez. Kalan 26 harf için kayıt eklenmemiştir.

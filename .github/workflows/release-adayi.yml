@@ -27,6 +27,20 @@ jobs:
           name: Kelime-esleme-analizi
           path: kelime-esleme-analizi.json
           if-no-files-found: error
+      - name: Ses doğrulama aracını hazırla
+        run: |
+          set -euo pipefail
+          if ! command -v ffprobe >/dev/null 2>&1 || ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Gerçek harf ve ezan kayıtlarını hazırla
+        run: python3 scripts/gercek_sesleri_hazirla.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Gercek-ses-raporu
+          path: gercek-ses-raporu.json
+          if-no-files-found: error
       - name: Testler ve release AAB
         run: gradle :app:testDebugUnitTest :app:bundleRelease --stacktrace
       - name: Release evrensel APK adayı (geçici imza)
@@ -39,6 +53,7 @@ jobs:
           mkdir -p candidate
           unzip -p "$RUNNER_TEMP/release.apks" universal.apk > candidate/KuranKerim-release-aday.apk
           test -s candidate/KuranKerim-release-aday.apk
+          python3 scripts/gercek_sesleri_dogrula.py candidate/KuranKerim-release-aday.apk
           BT="$ANDROID_HOME/build-tools/35.0.0"
           "$BT/apksigner" verify --verbose candidate/KuranKerim-release-aday.apk
           "$BT/aapt" dump badging candidate/KuranKerim-release-aday.apk > candidate/badging.txt
