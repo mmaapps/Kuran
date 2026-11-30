@@ -328,7 +328,7 @@
     <string name="hk_gizlilik">Gizlilik politikası</string>
     <string name="hk_iletisim">Hata bildir / İletişim</string>
     <string name="hk_puan">Uygulamayı puanla</string>
-    <string name="hk_gizlilik_bekliyor">Özgün gizlilik politikası, çevrimiçi vakit ve güncelleme özellikleri eklenmeden önce hazırlanmıştır. Güncel metin yayın onayı bekliyor. Mevcut işlevler: izinli çevrimiçi vakit hesabında yaklaşık koordinatlar ve saat dilimi AlAdhan hizmetine iletilir; güncelleme kontrolünde GitHub ile bağlantı kurulur. Okuma kayıtları, hatim, kaza ve zikir sayıları uygulamanın yerel deposunda tutulur. Seyahat modu açılırsa konum izleme görünür bildirimle sürer. Kelime sesi Hugging Face üzerinden, tam âyet tilâveti Al Quran Cloud üzerinden alınabilir; bu hizmetlere bağlantı ve IP bilgisi ulaşabilir. Bu açıklama nihai gizlilik politikası değildir.</string>
+    <string name="hk_gizlilik_bekliyor">Özgün gizlilik politikası, çevrimiçi vakit ve güncelleme özellikleri eklenmeden önce hazırlanmıştır. Güncel metin yayın onayı bekliyor. Mevcut işlevler: izinli çevrimiçi vakit hesabında yaklaşık koordinatlar ve saat dilimi AlAdhan hizmetine iletilir; güncelleme kontrolünde GitHub ile bağlantı kurulur. Okuma kayıtları, hatim, kaza ve zikir sayıları uygulamanın yerel deposunda tutulur. Seyahat modu açılırsa konum izleme görünür bildirimle sürer. Kelime sesi Hugging Face üzerinden, tam âyet tilâveti Al Quran Cloud üzerinden alınabilir; bu hizmetlere bağlantı ve IP bilgisi ulaşabilir. Türkçe çevrimiçi anlatım ayrıca açılırsa seçilen cihaz ses motoru okunan Türkçe açıklamayı kendi hizmetine gönderebilir. Bu açıklama nihai gizlilik politikası değildir.</string>
     <string name="hk_puan_bekliyor">Doğrulanmış mağaza bağlantısı henüz eklenmedi.</string>
     <string name="hk_uygulama_yok">Bu işlemi açabilecek uygulama bulunamadı.</string>
     <string name="hk_alt">Kur’an metni ve hazır içerikler internet olmadan kullanılabilir. Çevrimiçi vakit ve güncelleme özellikleri bağlantı gerektirir.</string>
@@ -353,4 +353,15 @@
     <string name="hk_harf_kaynak">Eiarabe, Ruaa GHAREEB ve Lingua Libre</string>
     <string name="hk_harf_detay">Elif ve Be: Eiarabe, CC BY 4.0. Te, Se, Cim, Ha, Ra, Ze, Sin, Zı, Lâm: Ruaa GHAREEB, CC BY-SA 4.0. Lingua Libre: AlNatiq, CC0; Nehaoua ve Spotless Mind1988, CC BY-SA 4.0. Wikimedia Commons, AAC dönüşümü. 28 harf kaynağı; uzman dinleme kontrolü bekliyor.</string>
     <string name="hk_harf_lisans">CC BY / BY-SA 4.0 / CC0</string>
+    <string name="turkce_ag">Çevrimiçi Türkçe anlatım</string>
+    <string name="turkce_ag_alt">Daha kaliteli bir cihaz sesi varsa internetli seslere de izin ver.</string>
+    <string name="turkce_ag_onay">Telefonun ses motoru, okunan Türkçe açıklamaları kendi çevrimiçi hizmetine gönderebilir. Kur’an ve Arapça dua metinleri bu seslendirmeye verilmez. İzin vermediğinde yalnız yerel Türkçe sesler seçilir.</string>
+    <string name="turkce_ag_ac">İzin ver</string>
+    <string name="turkce_ses_dene">Sesi dene</string>
+    <string name="turkce_ses_ornek">Türkçe seslendirme ayarlarınızı deniyorsunuz. Okuma hızını ve ses kalitesini cihazınıza göre ayarlayabilirsiniz.</string>
+    <string name="turkce_ses_yok">Kurulu Türkçe ses bulunamadı.</string>
+    <string name="turkce_ag_ses">Seçilen ses: çevrimiçi</string>
+    <string name="turkce_yerel_ses">Seçilen ses: cihazda kurulu</string>
+    <string name="turkce_ses_hata">Türkçe ses oynatılamadı. Ses motorunu kontrol edin.</string>
+    <string name="turkce_ses_metin_hata">Bu metin Türkçe seslendirmeye uygun değil.</string>
 </resources>
