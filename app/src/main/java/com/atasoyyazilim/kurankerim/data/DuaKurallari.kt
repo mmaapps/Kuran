@@ -10,6 +10,7 @@ object DuaKurallari {
         else->null
     }
     fun anlamGoster(id:String):Boolean=id in setOf("d003","d004","d005")
-    fun sesliMetin(d:Dua):String=listOf(d.okunus,if(anlamGoster(d.id))d.anlam else "")
-        .filter{it.isNotBlank()}.joinToString(" ")
+    /** Türkçe anlatım bölümleri; scripts/turkce_ses_uret.py bu kümeyi kaynak koddan okur. */
+    fun sesliBolumler(d:Dua):List<String> = listOf(d.okunus,if(anlamGoster(d.id))d.anlam else "").filter{it.isNotBlank()}
+    fun sesliMetin(d:Dua):String=sesliBolumler(d).joinToString(" ")
 }

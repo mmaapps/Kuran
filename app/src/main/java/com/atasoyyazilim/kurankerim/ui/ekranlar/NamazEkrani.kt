@@ -38,6 +38,7 @@ import com.atasoyyazilim.kurankerim.R
 import com.atasoyyazilim.kurankerim.data.IcerikDeposu
 import com.atasoyyazilim.kurankerim.data.NamazAdimi
 import com.atasoyyazilim.kurankerim.ses.SesliOkuyucu
+import com.atasoyyazilim.kurankerim.ses.TurkceAnlatim
 import com.atasoyyazilim.kurankerim.ui.bilesenler.*
 import com.atasoyyazilim.kurankerim.ui.theme.*
 import kotlinx.coroutines.Dispatchers
@@ -115,7 +116,7 @@ fun NamazEkrani(geri:()->Unit,kaza:()->Unit){
                         NY(adim.gorselAciklama,12f,Renk.KoyuMetinSoluk,FontWeight.Bold)
                     }
                     Box(Modifier.align(Alignment.TopEnd).padding(top=10.dp,end=12.dp).heightIn(min=44.dp).clickable(role=Role.Button){
-                        if(sesHazir)okuyucu?.oku(adim.aciklama) else sesEksik=true
+                        if(sesHazir)okuyucu?.oku(TurkceAnlatim.namaz(adim)) else sesEksik=true
                     },contentAlignment=Alignment.Center){
                         Row(Modifier.height(40.dp).background(Renk.Altin,RoundedCornerShape(20.dp)).padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
                             Icon(Ses,null,Modifier.size(14.dp),tint=Renk.YesilKoyu)

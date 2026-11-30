@@ -42,6 +42,7 @@ import com.atasoyyazilim.kurankerim.R
 import com.atasoyyazilim.kurankerim.data.IlmihalBolumu
 import com.atasoyyazilim.kurankerim.data.IcerikDeposu
 import com.atasoyyazilim.kurankerim.ses.SesliOkuyucu
+import com.atasoyyazilim.kurankerim.ses.TurkceAnlatim
 import com.atasoyyazilim.kurankerim.ui.bilesenler.BosDurum
 import com.atasoyyazilim.kurankerim.ui.theme.*
 import kotlinx.coroutines.Dispatchers
@@ -102,7 +103,7 @@ fun IlmihalEkrani(geri:()->Unit,esma:()->Unit){
         onDispose{lifecycle.removeObserver(observer);o.durdur();o.kapat();okuyucu=null}
     }
     fun dinle(b:IlmihalBolumu){
-        if(sesHazir){incele(b);okuyucu?.oku((listOf(b.baslik)+b.maddeler).joinToString(". "))}
+        if(sesHazir){incele(b);okuyucu?.oku(TurkceAnlatim.ilmihal(b))}
         else sesEksik=true
     }
     if(sesEksik)AlertDialog(onDismissRequest={sesEksik=false},

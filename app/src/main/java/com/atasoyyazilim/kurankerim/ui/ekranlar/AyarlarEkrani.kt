@@ -162,21 +162,22 @@ fun AyarlarEkrani(git:(Ekran)->Unit,guncelleme:()->Unit){
                     AyarAyirici()
                     AyarSatir(R.string.ayar_hiz,String.format(Locale.ROOT,"%.2fx",hiz)){pencere=2}
                     AyarAyirici()
-                    Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically){
-                        Column(Modifier.weight(1f)){
-                            Text(stringResource(R.string.turkce_ag),fontFamily=Manrope,fontSize=14.5.sp,fontWeight=FontWeight.Bold,color=r.metin)
-                            Text(stringResource(R.string.turkce_ag_alt),fontFamily=Manrope,fontSize=12.sp,color=r.ikincil)
-                        }
-                        Switch(checked=turkceAg,onCheckedChange={if(it)agOnay=true else {SesAyarlari.agliTurkceKaydet(c,false);turkceAg=false}})
-                    }
                     Row(Modifier.fillMaxWidth().padding(horizontal=16.dp),verticalAlignment=Alignment.CenterVertically){
                         Text(stringResource(when{
                             sesHazir==null->R.string.ayar_kontrol
                             sesHazir==false->R.string.turkce_ses_yok
+                            ornekOkuyucu?.paketli==true->R.string.turkce_paket_ses
                             ornekOkuyucu?.seciliSes?.ag==true->R.string.turkce_ag_ses
                             else->R.string.turkce_yerel_ses
-                        }),Modifier.weight(1f),fontFamily=Manrope,fontSize=12.sp,color=r.ikincil)
+                        }),Modifier.weight(1f),fontFamily=Manrope,fontSize=14.sp,fontWeight=FontWeight.Bold,color=r.metin)
                         TextButton(enabled=sesHazir==true,onClick={ornekOkuyucu?.oku(c.getString(R.string.turkce_ses_ornek))}){Text(stringResource(R.string.turkce_ses_dene))}
+                    }
+                    Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically){
+                        Column(Modifier.weight(1f)){
+                            Text(stringResource(R.string.turkce_ag),fontFamily=Manrope,fontSize=13.sp,fontWeight=FontWeight.SemiBold,color=r.ikincil)
+                            Text(stringResource(R.string.turkce_ag_alt),fontFamily=Manrope,fontSize=12.sp,color=r.ikincil)
+                        }
+                        Switch(checked=turkceAg,onCheckedChange={if(it)agOnay=true else {SesAyarlari.agliTurkceKaydet(c,false);turkceAg=false}})
                     }
                     AyarAyirici()
                     AyarSatir(R.string.kelime_paket_yukle,if(paketIslem)stringResource(R.string.kelime_paket_islem) else if(paketAdet<0)stringResource(R.string.ayar_kontrol) else stringResource(R.string.kelime_paket_adet,paketAdet)){if(!paketIslem)paketSec.launch(arrayOf("application/zip","application/octet-stream","application/x-zip-compressed"))}

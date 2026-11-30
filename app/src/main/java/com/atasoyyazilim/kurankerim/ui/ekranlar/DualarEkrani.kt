@@ -42,6 +42,7 @@ import com.atasoyyazilim.kurankerim.data.Dua
 import com.atasoyyazilim.kurankerim.data.DuaKurallari
 import com.atasoyyazilim.kurankerim.data.IcerikDeposu
 import com.atasoyyazilim.kurankerim.ses.SesliOkuyucu
+import com.atasoyyazilim.kurankerim.ses.TurkceAnlatim
 import com.atasoyyazilim.kurankerim.ui.theme.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -106,7 +107,7 @@ fun DualarEkrani(geri:()->Unit){
                             Text(d.kategori.uppercase(Locale("tr","TR")),Modifier.weight(1f),fontFamily=Manrope,fontSize=11.5.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.15.sp,color=Renk.Altin)
                             Box(Modifier.size(44.dp).clip(CircleShape).background(Renk.Altin)
                                 .clickable(role=Role.Button){
-                                    if(sesHazir)okuyucu?.oku(DuaKurallari.sesliMetin(d))else sesEksik=true
+                                    if(sesHazir)okuyucu?.oku(TurkceAnlatim.dua(d))else sesEksik=true
                                 }.semantics{contentDescription=c.getString(R.string.dualar_dinle)},contentAlignment=Alignment.Center){
                                 Canvas(Modifier.size(15.dp)){
                                     val p=Path().apply{moveTo(size.width*7/24,size.height*5/24);lineTo(size.width*19/24,size.height/2);lineTo(size.width*7/24,size.height*19/24);close()}

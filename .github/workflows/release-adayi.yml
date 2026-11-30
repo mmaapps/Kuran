@@ -9,6 +9,9 @@ on:
       - 'scripts/gercek_sesleri_hazirla.py'
       - 'scripts/gercek_sesleri_dogrula.py'
       - 'scripts/test_gercek_ses_kaynagi.py'
+      - 'scripts/turkce_ses_*.py'
+      - 'scripts/test_turkce_ses.py'
+      - 'app/src/main/java/com/atasoyyazilim/kurankerim/ses/**'
 permissions:
   contents: read
 jobs:
@@ -46,6 +49,19 @@ jobs:
           name: Gercek-ses-raporu
           path: gercek-ses-raporu.json
           if-no-files-found: error
+      - name: Türkçe anlatım sesi (tr-TR-AhmetNeural) testleri ve üretimi
+        run: |
+          set -euo pipefail
+          (cd scripts && python3 -m unittest -v test_turkce_ses.py)
+          python3 -m venv "$RUNNER_TEMP/tts"
+          "$RUNNER_TEMP/tts/bin/pip" install --quiet edge-tts==7.4.1
+          "$RUNNER_TEMP/tts/bin/python" scripts/turkce_ses_uret.py
+          ls app/src/main/assets/ses/turkce/*.mp3 | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Turkce-ses-manifest
+          path: app/src/main/assets/ses/turkce/manifest.json
+          if-no-files-found: error
       - name: Testler ve release AAB
         run: gradle :app:testDebugUnitTest :app:bundleRelease --stacktrace
       - name: Release evrensel APK adayı (geçici imza)
@@ -59,6 +75,7 @@ jobs:
           unzip -p "$RUNNER_TEMP/release.apks" universal.apk > candidate/KuranKerim-release-aday.apk
           test -s candidate/KuranKerim-release-aday.apk
           python3 scripts/gercek_sesleri_dogrula.py candidate/KuranKerim-release-aday.apk
+          python3 scripts/turkce_ses_dogrula.py candidate/KuranKerim-release-aday.apk
           BT="$ANDROID_HOME/build-tools/35.0.0"
           "$BT/apksigner" verify --verbose candidate/KuranKerim-release-aday.apk
           "$BT/aapt" dump badging candidate/KuranKerim-release-aday.apk > candidate/badging.txt

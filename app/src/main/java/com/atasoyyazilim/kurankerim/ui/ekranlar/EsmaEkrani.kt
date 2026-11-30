@@ -46,6 +46,7 @@ import com.atasoyyazilim.kurankerim.R
 import com.atasoyyazilim.kurankerim.data.Esma
 import com.atasoyyazilim.kurankerim.data.IcerikDeposu
 import com.atasoyyazilim.kurankerim.ses.SesliOkuyucu
+import com.atasoyyazilim.kurankerim.ses.TurkceAnlatim
 import com.atasoyyazilim.kurankerim.ui.theme.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -119,7 +120,7 @@ fun EsmaEkrani(geri:()->Unit){
                         Box(Modifier.size(44.dp).clip(CircleShape).background(ton.vurgu)
                             .clickable(role=Role.Button){
                                 // Arapça metin TTS'ye verilmez. Yalnız Türkçe okunuş ve anlam.
-                                if(sesHazir)okuyucu?.oku(isim.okunus+". "+isim.anlam)else sesEksik=true
+                                if(sesHazir)okuyucu?.oku(TurkceAnlatim.esma(isim))else sesEksik=true
                             }.semantics{contentDescription=c.getString(R.string.esma_dinle)},contentAlignment=Alignment.Center){
                             Canvas(Modifier.size(15.dp)){
                                 val p=Path().apply{moveTo(size.width*7/24,size.height*5/24);lineTo(size.width*19/24,size.height/2);lineTo(size.width*7/24,size.height*19/24);close()}

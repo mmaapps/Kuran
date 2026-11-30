@@ -1,13 +1,28 @@
 package com.atasoyyazilim.kurankerim.ses
 
+import java.security.MessageDigest
 import java.text.BreakIterator
+import java.text.Normalizer
 import java.util.Locale
 
-data class TurkceSesAdayi(val ad:String,val dil:String,val ulke:String,val kalite:Int,val gecikme:Int,val ag:Boolean,val kurulu:Boolean)
+data class TurkceSesAdayi(val ad:String,val dil:String,val ulke:String,val kalite:Int,val gecikme:Int,val ag:Boolean,val kurulu:Boolean,val erkek:Boolean=false)
 object TurkceSesKurali {
+    /** scripts/turkce_ses_uret.py BOSLUK ile birebir aynı küme. */
+    private val BOSLUK=Regex("[\t\n\u000B\u000C\r \u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]+")
+    const val ANAHTAR_UZUNLUK=20
+    /** Unicode NFC, boşlukları tek boşluğa indir, baş/son boşluğu at (Python normalize ile aynı). */
+    fun normalize(metin:String):String=BOSLUK.replace(Normalizer.normalize(metin,Normalizer.Form.NFC)," ").trim(' ')
+    /** Paket içi MP3 adı: normalize metnin SHA-256 değerinin ilk 20 onaltılık hanesi. */
+    fun anahtar(metin:String):String=MessageDigest.getInstance("SHA-256").digest(normalize(metin).toByteArray(Charsets.UTF_8))
+        .joinToString(""){"%02x".format(it.toInt() and 0xFF)}.take(ANAHTAR_UZUNLUK)
+    /** Ses adı veya özellikleri erkek ses belirtiyorsa (female hariç). */
+    fun erkekMi(ad:String,ozellikler:Set<String>):Boolean{
+        val x=(listOf(ad)+ozellikler).joinToString(" ").lowercase(Locale.ROOT)
+        return Regex("(^|[^a-z])(male|erkek)").containsMatchIn(x)
+    }
     fun sirala(adaylar:List<TurkceSesAdayi>,agIzin:Boolean):List<TurkceSesAdayi> =
         adaylar.filter{it.dil=="tr"&&it.kurulu&&(agIzin||!it.ag)}
-            .sortedWith(compareByDescending<TurkceSesAdayi>{it.kalite}
+            .sortedWith(compareByDescending<TurkceSesAdayi>{it.erkek}.thenByDescending{it.kalite}
                 .thenByDescending{it.ulke=="TR"}.thenBy{it.ag}.thenBy{it.gecikme}.thenBy{it.ad})
 
     /** Reject mixed Arabic too; do not silently omit or alter religious text. */

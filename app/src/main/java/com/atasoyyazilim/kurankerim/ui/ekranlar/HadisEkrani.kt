@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.atasoyyazilim.kurankerim.R
 import com.atasoyyazilim.kurankerim.data.*
 import com.atasoyyazilim.kurankerim.ses.SesliOkuyucu
+import com.atasoyyazilim.kurankerim.ses.TurkceAnlatim
 import com.atasoyyazilim.kurankerim.ui.bilesenler.*
 import com.atasoyyazilim.kurankerim.ui.nav.Ekran
 import com.atasoyyazilim.kurankerim.ui.theme.*
@@ -111,7 +112,7 @@ fun HadisEkrani(git:(Ekran)->Unit){
         lifecycle.addObserver(observer)
         onDispose{lifecycle.removeObserver(observer);o.durdur();o.kapat();okuyucu=null}
     }
-    fun oku(h:Hadis){if(sesHazir)okuyucu?.oku(h.turkce+". "+h.kaynak)else sesEksik=true}
+    fun oku(h:Hadis){if(sesHazir)okuyucu?.oku(TurkceAnlatim.hadis(h))else sesEksik=true}
     if(sesEksik)AlertDialog(onDismissRequest={sesEksik=false},
         text={Text(stringResource(R.string.namaz_turkce_ses_yok))},
         confirmButton={TextButton(onClick={sesEksik=false}){Text(stringResource(R.string.kapat))}})

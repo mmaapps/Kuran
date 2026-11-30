@@ -50,6 +50,19 @@ jobs:
           name: Gercek-ses-raporu
           path: gercek-ses-raporu.json
           if-no-files-found: error
+      - name: Türkçe anlatım sesi (tr-TR-AhmetNeural) testleri ve üretimi
+        run: |
+          set -euo pipefail
+          (cd scripts && python3 -m unittest -v test_turkce_ses.py)
+          python3 -m venv "$RUNNER_TEMP/tts"
+          "$RUNNER_TEMP/tts/bin/pip" install --quiet edge-tts==7.4.1
+          "$RUNNER_TEMP/tts/bin/python" scripts/turkce_ses_uret.py
+          ls app/src/main/assets/ses/turkce/*.mp3 | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Turkce-ses-manifest
+          path: app/src/main/assets/ses/turkce/manifest.json
+          if-no-files-found: error
       - name: Mushaf veri katmanı birim testleri
         run: gradle :app:testDebugUnitTest --stacktrace
 
@@ -80,7 +93,9 @@ jobs:
           mv universal.apk KuranKerim-debug.apk
 
       - name: APK içindeki gerçek sesleri doğrula
-        run: python3 scripts/gercek_sesleri_dogrula.py KuranKerim-debug.apk
+        run: |
+          python3 scripts/gercek_sesleri_dogrula.py KuranKerim-debug.apk
+          python3 scripts/turkce_ses_dogrula.py KuranKerim-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: KuranKerim-debug

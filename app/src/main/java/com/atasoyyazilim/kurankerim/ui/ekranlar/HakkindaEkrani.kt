@@ -44,11 +44,13 @@ private val kaynaklar=listOf(
     Kaynak(R.string.hk_tilavet_alan,R.string.tilavet_hafiz,R.string.hk_kisisel,R.string.hk_tilavet_detay),
     Kaynak(R.string.hk_ezan_alan,R.string.hk_ezan_kaynak,R.string.hk_cc,R.string.hk_ezan_detay),
     Kaynak(R.string.hk_harf_alan,R.string.hk_harf_kaynak,R.string.hk_harf_lisans,R.string.hk_harf_detay,true),
+    Kaynak(R.string.hk_turkce_ses_alan,R.string.hk_turkce_ses_ad,R.string.hk_turkce_ses_lisans,R.string.hk_turkce_ses_detay),
     Kaynak(R.string.hk_vakit_alan,R.string.hk_vakit_ad,R.string.hk_acik_kaynak,R.string.hk_vakit_detay),
     Kaynak(R.string.hk_cizim_alan,R.string.hk_ekip,R.string.hk_ozgun,R.string.hk_cizim_detay)
 )
 private val lisanslar=listOf(
     "gercek_ses_kaynaklari.txt" to "Gerçek ses kayıtları — kaynaklar ve lisanslar",
+    "turkce_ses_kaynagi.txt" to "Türkçe anlatım sesi — Microsoft Edge nöral TTS",
     "tanzil_atif.txt" to "Tanzil Project",
     "kfgqpc_hafs_EULA.txt" to "KFGQPC Hafs",
     "amiri_OFL.txt" to "Amiri",

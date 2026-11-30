@@ -1,0 +1,14 @@
+# Türkçe anlatım sesi
+
+Kaynak: Microsoft Edge "Read Aloud" nöral metin okuma hizmeti, ses tr-TR-AhmetNeural (doğal erkek sesi).
+Araç: edge-tts 7.4.1 (https://github.com/rany2/edge-tts, LGPLv3; yalnız derleme makinesinde çalışır, uygulamaya dahil değildir).
+
+- Kayıtlar her derlemede scripts/turkce_ses_uret.py ile GitHub Actions üzerinde üretilir ve
+  assets/ses/turkce/ klasörüne MP3 olarak gömülür. Dosya adı, metnin NFC + boşluk sadeleştirmesi
+  sonrası SHA-256 değerinin ilk 20 onaltılık hanesidir; manifest.json içinde metin uzunluğu ve MP3 SHA-256 değeri bulunur.
+- Yalnız uygulamanın Türkçe metinleri (açıklamalar, Latin harfli okunuşlar, hadis Türkçesi, ilmihal maddeleri) seslendirilir.
+  Arapça yazı ve Kur'an metni bu hizmete ASLA gönderilmez; Arapça karakter içeren metinde derleme durur.
+- Uygulama içinde okuma sırasında internet kullanılmaz, metin dışarı gönderilmez.
+- Bu sesler Google Play dışında, GitHub sürümleriyle dağıtılan kişisel kullanım içindir. Ticari kullanım veya mağaza yayını
+  için Microsoft hizmet koşulları ayrıca değerlendirilmelidir.
+- Paket kaydı olmayan bir metinde yedek olarak cihazın kendi Türkçe sesi (erkek ses tercihli) kullanılır.

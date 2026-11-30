@@ -20,3 +20,6 @@ Lâm ve 17 Lingua Libre kaydı eklenmiştir; kaynakların lisansları derlemede 
 
 ## 28 harf hedefi
 Ze ve Zı için de Ruaa GHAREEB kayıtları ve özgün SHA-1 değerleri eklendi. Artık 28 harf ve 5 vakit için 33 benzersiz APK ses dosyası zorunlu. Yeni derleme ve uzman dinleme bekliyor.
+
+## Türkçe anlatım (`turkce/`)
+Derlemede `scripts/turkce_ses_uret.py` her Türkçe bölümü tr-TR-AhmetNeural doğal erkek sesiyle MP3'e çevirir; dosya adı normalize metnin SHA-256 ilk 20 hanesidir, `manifest.json` uzunluk ve MP3 SHA-256 içerir. Depoya konmaz; APK içinde `scripts/turkce_ses_dogrula.py` doğrular. Kaynak: `lisanslar/turkce_ses_kaynagi.txt`.
