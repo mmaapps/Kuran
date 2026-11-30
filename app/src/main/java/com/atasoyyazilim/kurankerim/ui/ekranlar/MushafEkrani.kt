@@ -1,39 +1,47 @@
 package com.atasoyyazilim.kurankerim.ui.ekranlar
 
+import android.content.Intent
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,303 +50,456 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.atasoyyazilim.kurankerim.R
 import com.atasoyyazilim.kurankerim.data.*
-import com.atasoyyazilim.kurankerim.ses.HarfSesi
-import com.atasoyyazilim.kurankerim.ses.TilavetKontrol
 import com.atasoyyazilim.kurankerim.ses.EzanServisi
+import com.atasoyyazilim.kurankerim.ses.HarfSesi
+import com.atasoyyazilim.kurankerim.ses.MealSesPaketi
+import com.atasoyyazilim.kurankerim.ses.OynatmaModu
+import com.atasoyyazilim.kurankerim.ses.TilavetKontrol
+import com.atasoyyazilim.kurankerim.ses.TilavetKurallari
 import com.atasoyyazilim.kurankerim.ui.bilesenler.*
 import com.atasoyyazilim.kurankerim.ui.theme.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
-private val GeriIkon = ImageVector.Builder("Geri",22.dp,22.dp,24f,24f).apply {
-    addPath(pathData=addPathNodes("M15 5l-7 7 7 7"),stroke=SolidColor(Color.Black),
-        strokeLineWidth=2f,strokeLineCap=StrokeCap.Round,strokeLineJoin=StrokeJoin.Round)
-}.build()
-private fun imIkon(dolu:Boolean) = ImageVector.Builder("Yer imi",22.dp,22.dp,24f,24f).apply {
-    addPath(pathData=addPathNodes("M6 3h12v18l-6-4-6 4z"),
-        fill=if(dolu) SolidColor(Color.Black) else null,stroke=SolidColor(Color.Black),
-        strokeLineWidth=1.6f,strokeLineJoin=StrokeJoin.Round)
-}.build()
-private val ImDolu=imIkon(true)
-private val ImBos=imIkon(false)
-private val KitapIkon = ImageVector.Builder("Kitap",24.dp,24.dp,24f,24f).apply {
-    addPath(pathData=addPathNodes("M4 4h6l2 2 2-2h6v16h-6l-2 2-2-2H4z M12 6v16"),
-        stroke=SolidColor(Color.Black),strokeLineWidth=1.8f)
-}.build()
+private data class Yuklenen(val veri: MushafVerisi?, val konum: MushafKonumu, val harfler: List<Harf>,
+                            val gorunum: OkumaGorunumu, val boyut: Int, val meal: MealKaynagi)
+private data class SeciliKelime(val sure: Int, val ayet: Int, val sira: Int, val metin: String)
+private data class AyetKimlik(val sure: Int, val ayet: Int)
+private val kelimeDeseni = Regex("\\S+")
+private val trYerel = Locale("tr", "TR")
 
-private data class YuklenenMushaf(val veri:MushafVerisi?,val konum:MushafKonumu,val harfler:List<Harf>)
-private data class SeciliKelime(val sayfa:Int,val sure:Int,val ayet:Int,val sira:Int,val metin:String)
-private val kelimeDeseni=Regex("\\S+")
-private fun arapRakam(n:Int)=n.toString().map { "٠١٢٣٤٥٦٧٨٩"[it-'0'] }.joinToString("")
-private fun KuranSure.etiket()=latinAd
+/** Liste görünümünün satırları: sûre kartuşu, besmele, âyet (genel indeks). */
+private sealed interface Satir {
+    data class Kartus(val sure: Int) : Satir
+    data class Besmele(val sure: Int, val metin: String) : Satir
+    data class Ayet(val i: Int) : Satir
+}
 
+/** Okuyucu (Okuyucu.dc.html, MushafSayfa.dc.html, OkumaAyar.dc.html, GeceOkuyucu.dc.html). */
 @Composable
-fun MushafEkrani(geri:()->Unit,hedefSayfa:Int?=null) {
-    val c=LocalContext.current.applicationContext
-    val depo=remember(c){KaldigimYer(c)}
-    val yuklenen by produceState<YuklenenMushaf?>(null,c,hedefSayfa) {
-        value=withContext(Dispatchers.IO) {
-            val kaynak=IcerikDeposu(c)
-            val v=kaynak.mushaf()
-            val k=hedefSayfa?.let{v?.sayfa(it)}?.let{p->val a=p.ayetler.first();MushafKonumu(p.no,a.sure,a.no)}?:depo.mushaf.first()
-            YuklenenMushaf(v,k,kaynak.harfler())
+fun MushafEkrani(geri: () -> Unit, hedefSayfa: Int? = null) {
+    val c = LocalContext.current.applicationContext
+    val depo = remember(c) { KaldigimYer(c) }
+    val y by produceState<Yuklenen?>(null, c, hedefSayfa) {
+        value = withContext(Dispatchers.IO) {
+            val kaynak = IcerikDeposu(c)
+            val v = kaynak.mushaf()
+            val k = hedefSayfa?.let { v?.sayfa(it) }?.let { p -> val a = p.ayetler.first(); MushafKonumu(p.no, a.sure, a.no) } ?: depo.mushaf.first()
+            Yuklenen(v, k, kaynak.harfler(), depo.gorunum.first(), depo.mushafYaziBoyutu.first(), depo.meal.first())
         }
     }
-    val y=yuklenen
-    if(y==null || y.veri==null) {
-        Column(Modifier.fillMaxSize().background(Renk.MushafZemin).windowInsetsPadding(WindowInsets.safeDrawing)) {
-            Box(Modifier.size(44.dp).clickable(role=Role.Button,onClick=geri),contentAlignment=Alignment.Center) {
-                Icon(GeriIkon,stringResource(R.string.mushaf_geri),tint=Renk.YesilKoyu)
-            }
-            if(y!=null) BosDurum(KitapIkon)
+    val yy = y
+    if (yy == null || yy.veri == null) {
+        val r = okuyucuRenkleri()
+        Column(Modifier.fillMaxSize().background(r.zemin).windowInsetsPadding(WindowInsets.safeDrawing)) {
+            IkonDugme(Simge.Geri, stringResource(R.string.mushaf_geri), r.ikon, tikla = geri)
+            if (yy != null) BosDurum(Simge.Ara)
         }
-    } else MushafOkuma(y.veri,y.konum,y.harfler,depo,geri)
+    } else Okuyucu(yy.veri, yy, depo, geri)
 }
 
 @Composable
-private fun MushafOkuma(veri:MushafVerisi,ilk:MushafKonumu,harfler:List<Harf>,depo:KaldigimYer,geri:()->Unit) {
-    val r=LocalTemaRenkleri.current
-    val zemin=if(r.gece)r.zemin else Renk.MushafZemin
-    val ilkSayfa=ilk.sayfa.coerceIn(1,604)
-    val pager=rememberPagerState(initialPage=ilkSayfa-1){veri.sayfalar.size}
-    val sayfa=veri.sayfalar[pager.settledPage]
-    val ilkAyet=sayfa.ayetler.first()
-    var secili by remember { mutableStateOf<SeciliKelime?>(null) }
-    val kelime=secili?.takeIf { it.sayfa==sayfa.no }
-    val c=LocalContext.current
-    val harfSesi=remember(c){HarfSesi(c)}
-    val tilavet=remember(c,veri){TilavetKontrol(c,veri)}
-    val tilavetDurum by tilavet.durum.collectAsState()
-    val tilavetKayit by depo.tilavet.collectAsState(initial=TilavetKonumu())
+private fun Okuyucu(veri: MushafVerisi, ilk: Yuklenen, depo: KaldigimYer, geri: () -> Unit) {
+    val r = okuyucuRenkleri()
+    val c = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val gorunum by depo.gorunum.collectAsState(initial = ilk.gorunum)
+    val boyut by depo.mushafYaziBoyutu.collectAsState(initial = ilk.boyut)
+    val mealKaynagi by depo.meal.collectAsState(initial = ilk.meal)
+    val meal by produceState<MealVerisi?>(null, mealKaynagi) { value = withContext(Dispatchers.IO) { MealDeposu.oku(c, mealKaynagi) } }
+    val yerImleri by depo.ayetYerImleri.collectAsState(initial = emptySet())
+    val sesRev by SesAyarlari.degisim.collectAsState()
+    val hafiz = remember(sesRev) { SesAyarlari.hafiz(c) }
+    val mealSesli = remember(sesRev) { SesAyarlari.mealSesli(c) }
+    val ayetler = veri.tumAyetler
+    val ilkIndeks = (veri.indeks(ilk.konum.sure, ilk.konum.ayet) ?: 0)
+    // Görünen (kaldığın yer) ve kullanıcının seçtiği âyet.
+    var gorunen by remember { mutableIntStateOf(ilkIndeks) }
+    var secili by remember { mutableStateOf<Int?>(null) }
+
+    // --- ses: tilâvet servisi, kelime ve harf ---
+    val tilavet = remember(c, veri) { TilavetKontrol(c, veri) }
+    val td by tilavet.durum.collectAsState()
+    val tilavetKayit by depo.tilavet.collectAsState(initial = TilavetKonumu())
+    val harfSesi = remember(c) { HarfSesi(c) }
     val ezan by EzanServisi.durum.collectAsState()
-    LaunchedEffect(ezan?.oturum){if(ezan!=null){tilavet.duraklat();harfSesi.durdur()}}
-    var seciliHarf by remember{mutableStateOf<Int?>(null)}
-    var harfDurum by remember{mutableIntStateOf(0)}
-    var kelimeOynatiyor by remember{mutableStateOf(false)}
-    fun kelimeyiCal(k:SeciliKelime){
-        tilavet.duraklat()
-        seciliHarf=null
-        kelimeOynatiyor=true
-        harfSesi.kelimeCal(k.sure,k.ayet,k.sira+1,k.metin){harfDurum=it}
+    LaunchedEffect(ezan?.oturum) { if (ezan != null) { tilavet.duraklat(); harfSesi.durdur() } }
+    DisposableEffect(harfSesi) { onDispose { harfSesi.kapat() } }
+    var kelime by remember { mutableStateOf<SeciliKelime?>(null) }
+    var kelimePaneli by remember { mutableStateOf(false) }
+    var seciliHarf by remember { mutableStateOf<Int?>(null) }
+    var harfDurum by remember { mutableIntStateOf(0) }
+    var kelimeOynatiyor by remember { mutableStateOf(false) }
+    fun kelimeyiCal(k: SeciliKelime) {
+        tilavet.duraklat(); seciliHarf = null; kelimeOynatiyor = true
+        harfSesi.kelimeCal(k.sure, k.ayet, k.sira + 1, k.metin) { harfDurum = it }
     }
-    DisposableEffect(harfSesi){
-        onDispose{harfSesi.kapat()}
+    val calanIndeks = if (td.sure > 0) veri.indeks(td.sure, td.ayet) else null
+    val calisiyor = td.caliyor || td.hazirlaniyor
+    val aktif = if (calanIndeks != null && calisiyor) calanIndeks else secili
+
+    // --- pencereler ---
+    var ayarAcik by remember { mutableStateOf(false) }
+    var araAcik by remember { mutableStateOf(false) }
+    var ayetSayfasi by remember { mutableStateOf(false) }
+    var mealPaketSor by remember { mutableStateOf(false) }
+    var hatimSayfa by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(td.hata, td.mealYok) { if (td.hata && td.mealYok) mealPaketSor = true }
+
+    fun oynatAyet(i: Int, mod: OynatmaModu, tek: Boolean = false) {
+        val a = ayetler[i]
+        harfSesi.durdur()
+        if (mod == OynatmaModu.MEAL && !MealSesPaketi.kurulu(c)) { mealPaketSor = true; return }
+        val ms = if (mod == OynatmaModu.TILAVET && !tek && tilavetKayit.sure == a.sure && tilavetKayit.ayet == a.no) tilavetKayit.ms else 0L
+        tilavet.oynat(a.sure, a.no, ms, mod, tek)
     }
-    LaunchedEffect(sayfa.no){
-        if(secili?.sayfa!=sayfa.no){
-            harfSesi.durdur();secili=null;seciliHarf=null;harfDurum=0
-        }
+
+    // --- konum kaydı ---
+    LaunchedEffect(gorunen) {
+        delay(500)
+        val a = ayetler[gorunen]
+        withContext(NonCancellable) { depo.mushafKaydet(MushafKonumu(veri.sayfaNo(a.sure, a.no) ?: 1, a.sure, a.no)) }
     }
-    val konum=if(kelime!=null) MushafKonumu(sayfa.no,kelime.sure,kelime.ayet)
-        else if(sayfa.no==ilkSayfa && veri.sayfaNo(ilk.sure,ilk.ayet)==ilkSayfa)
-            MushafKonumu(sayfa.no,ilk.sure,ilk.ayet)
-        else MushafKonumu(sayfa.no,ilkAyet.sure,ilkAyet.no)
-    // Kaydedilen âyet, panel kapatılınca kaybolmaz.
-    var sonKonum by remember { mutableStateOf(konum) }
-    LaunchedEffect(sayfa.no,kelime) {
-        if(sonKonum.sayfa!=sayfa.no || kelime!=null) sonKonum=konum
-    }
-    val scope=rememberCoroutineScope()
-    val lifecycle=LocalLifecycleOwner.current.lifecycle
-    val son by rememberUpdatedState(sonKonum)
-    var kaydedilen by remember { mutableStateOf<MushafKonumu?>(null) }
-    LaunchedEffect(sonKonum) {
-        val k=sonKonum
-        withContext(NonCancellable){depo.mushafKaydet(k)}
-        kaydedilen=k
-    }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val sonGorunen by rememberUpdatedState(gorunen)
     DisposableEffect(lifecycle) {
-        val observer=LifecycleEventObserver { _,event ->
-            if(event==Lifecycle.Event.ON_STOP) {
-                harfSesi.durdur()
-                harfDurum=0
-                val k=son
-                scope.launch { withContext(NonCancellable){depo.mushafKaydet(k)} }
+        val o = LifecycleEventObserver { _, e ->
+            if (e == Lifecycle.Event.ON_STOP) {
+                harfSesi.durdur(); harfDurum = 0
+                val a = ayetler[sonGorunen]
+                scope.launch { withContext(NonCancellable) { depo.mushafKaydet(MushafKonumu(veri.sayfaNo(a.sure, a.no) ?: 1, a.sure, a.no)) } }
             }
         }
-        lifecycle.addObserver(observer)
-        onDispose { lifecycle.removeObserver(observer) }
+        lifecycle.addObserver(o); onDispose { lifecycle.removeObserver(o) }
     }
-    val hatim by depo.hatim.collectAsState(initial=HatimDurumu())
-    var isaret by remember{mutableStateOf<Int?>(null)}
-    isaret?.let{n->
-        val okundu=n in hatim.okunan
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest={isaret=null},
-            title={Text(stringResource(R.string.hatim_sayfa_onay,n))},
-            text={Text(stringResource(if(okundu)R.string.hatim_sayfa_kaldir_aciklama else R.string.hatim_sayfa_okundu_aciklama))},
-            confirmButton={androidx.compose.material3.TextButton(onClick={
-                isaret=null
-                scope.launch{withContext(NonCancellable){depo.hatimSayfaIsaretle(n,!okundu)}}
-            }){Text(stringResource(if(okundu)R.string.hatim_isareti_kaldir else R.string.hatim_okundu))}},
-            dismissButton={androidx.compose.material3.TextButton(onClick={isaret=null}){Text(stringResource(R.string.kapat))}}
-        )
+
+    // --- liste ve sayfa durumları ---
+    val satirlar = remember(veri) {
+        val l = ArrayList<Satir>(6236 + 228)
+        var i = 0
+        veri.sureler.forEach { s ->
+            l += Satir.Kartus(s.no)
+            veri.ayet(s.no, 1)?.besmele?.takeIf { it.isNotBlank() }?.let { l += Satir.Besmele(s.no, it) }
+            repeat(s.ayetSayisi) { l += Satir.Ayet(i++) }
+        }
+        l
     }
-    val imler by depo.mushafYerImleri.collectAsState(initial=emptySet())
-    val boyut by depo.mushafYaziBoyutu.collectAsState(initial=28)
-    val kayitli=sayfa.no.toString() in imler
-    val sure=veri.sureler[ilkAyet.sure-1]
-    val sureAdi=if(sure.no==1)stringResource(R.string.ana_fatiha)else sure.etiket()
-    Column(Modifier.fillMaxSize().background(zemin).windowInsetsPadding(WindowInsets.safeDrawing)) {
-        Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal=10.dp),
-            verticalAlignment=Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).clickable(role=Role.Button,onClick=geri),contentAlignment=Alignment.Center) {
-                Icon(GeriIkon,stringResource(R.string.mushaf_geri),tint=r.baslik)
-            }
-            val hatimEtiket=stringResource(R.string.hatim_sayfa_etiket,sayfa.no)
-            Column(Modifier.weight(1f).heightIn(min=44.dp).clickable(role=Role.Button){isaret=sayfa.no}.semantics{contentDescription=hatimEtiket},horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-                Text(stringResource(R.string.mushaf_sure,sureAdi),fontFamily=Manrope,fontSize=15.sp,
-                    fontWeight=FontWeight.ExtraBold,color=r.baslik,textAlign=TextAlign.Center,maxLines=1)
-                Text(stringResource(R.string.mushaf_cuz_sayfa,sayfa.cuz,sayfa.no),fontFamily=Manrope,
-                    fontSize=11.5.sp,fontWeight=FontWeight.SemiBold,color=r.ikincil,textAlign=TextAlign.Center)
-            }
-            Box(Modifier.size(44.dp).semantics { contentDescription="Yazı boyutu" }
-                .clickable(role=Role.Button){scope.launch { depo.mushafYaziBoyutuKaydet(if(boyut>=40)22 else (boyut+2).coerceAtMost(40)) }},
-                contentAlignment=Alignment.Center) {
-                Text("Aa",fontFamily=Manrope,fontSize=15.sp,fontWeight=FontWeight.ExtraBold,color=r.baslik)
-            }
-            Spacer(Modifier.width(2.dp))
-            Box(Modifier.size(44.dp).clickable(role=Role.Button){scope.launch { depo.mushafYerImiDegistir(sayfa.no) }},
-                contentAlignment=Alignment.Center) {
-                Icon(if(kayitli)ImDolu else ImBos,stringResource(if(kayitli)R.string.mushaf_im_kayitli else R.string.mushaf_im),
-                    tint=Renk.AltinKoyu,modifier=Modifier.size(22.dp))
+    val satirNo = remember(satirlar) { IntArray(6236).also { d -> satirlar.forEachIndexed { k, s -> if (s is Satir.Ayet) d[s.i] = k } } }
+    fun satirBasi(i: Int): Int { val a = ayetler[i]; return if (a.no == 1) satirNo[i] - (if (veri.ayet(a.sure, 1)?.besmele.isNullOrBlank()) 1 else 2) else satirNo[i] }
+    val liste = rememberLazyListState(initialFirstVisibleItemIndex = satirBasi(ilkIndeks))
+    val pager = rememberPagerState(initialPage = ((veri.sayfaNo(ilk.konum.sure, ilk.konum.ayet) ?: 1) - 1)) { veri.sayfalar.size }
+    val mushafModu = gorunum == OkumaGorunumu.MUSHAF
+
+    // Görünüm değişince aynı âyete git.
+    LaunchedEffect(gorunum) {
+        val a = ayetler[gorunen]
+        if (mushafModu) pager.scrollToPage((veri.sayfaNo(a.sure, a.no) ?: 1) - 1)
+        else liste.scrollToItem(satirBasi(gorunen))
+    }
+    if (mushafModu) {
+        LaunchedEffect(pager.settledPage) {
+            val p = veri.sayfalar[pager.settledPage]
+            val ilkA = veri.indeks(p.ayetler.first().sure, p.ayetler.first().no) ?: return@LaunchedEffect
+            val sonA = ilkA + p.ayetler.size - 1
+            if (gorunen !in ilkA..sonA) gorunen = ilkA
+        }
+    } else {
+        LaunchedEffect(liste) {
+            snapshotFlow { liste.firstVisibleItemIndex to liste.firstVisibleItemScrollOffset }.collect { (k, _) ->
+                val bul = (k until minOf(k + 4, satirlar.size)).firstNotNullOfOrNull { (satirlar[it] as? Satir.Ayet)?.i }
+                if (bul != null) gorunen = bul
             }
         }
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                HorizontalPager(state=pager,modifier=Modifier.fillMaxSize()) { i ->
-                    val p=veri.sayfalar[i]
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom=12.dp)) {
-                            MushafKagit(p,veri,boyut,kelime,kaydedilen?.sayfa==p.no) { k -> secili=k;kelimeyiCal(k) }
+    }
+    // Çalan âyeti takip et.
+    LaunchedEffect(calanIndeks, td.caliyor) {
+        val i = calanIndeks ?: return@LaunchedEffect
+        if (!td.caliyor) return@LaunchedEffect
+        if (mushafModu) {
+            val p = (veri.sayfaNo(td.sure, td.ayet) ?: return@LaunchedEffect) - 1
+            if (pager.currentPage != p) pager.animateScrollToPage(p)
+        } else {
+            val k = satirNo[i]
+            val gorunur = liste.layoutInfo.visibleItemsInfo
+            val tam = gorunur.any { it.index == k && it.offset >= 0 && it.offset + it.size <= liste.layoutInfo.viewportEndOffset }
+            if (!tam) liste.animateScrollToItem(k, -24)
+        }
+    }
+
+    fun git(s: Int, a: Int) {
+        val i = veri.indeks(s, a) ?: return
+        gorunen = i; secili = if (a > 1) i else null
+        scope.launch {
+            if (mushafModu) pager.scrollToPage((veri.sayfaNo(s, a) ?: 1) - 1) else liste.scrollToItem(if (a == 1) satirBasi(i) else satirNo[i])
+        }
+    }
+
+    val gA = ayetler[gorunen]
+    val sayfaNo = veri.sayfaNo(gA.sure, gA.no) ?: 1
+    val mealAdi = stringResource(mealAdi(mealKaynagi))
+
+    fun kopyala(i: Int, pano: androidx.compose.ui.platform.ClipboardManager) {
+        val a = ayetler[i]
+        pano.setText(AnnotatedString(c.getString(R.string.ok_paylas_metin, a.arapca, meal?.meal(a.sure, a.no) ?: "", SureAdlari.ad(a.sure), a.no, mealAdi)))
+        Toast.makeText(c, R.string.ok_kopyalandi, Toast.LENGTH_SHORT).show()
+    }
+    fun paylas(i: Int) {
+        val a = ayetler[i]
+        val metin = c.getString(R.string.ok_paylas_metin, a.arapca, meal?.meal(a.sure, a.no) ?: "", SureAdlari.ad(a.sure), a.no, mealAdi)
+        runCatching { c.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, metin), null)) }
+    }
+    fun yerImi(i: Int) {
+        val a = ayetler[i]
+        scope.launch { withContext(NonCancellable) { depo.ayetYerImiDegistir(a.sure, a.no) } }
+    }
+    val pano = LocalClipboardManager.current
+
+    BackHandler(enabled = kelimePaneli || ayetSayfasi) {
+        if (kelimePaneli) { kelimePaneli = false; harfSesi.durdur(); kelime = null } else ayetSayfasi = false
+    }
+
+    hatimSayfa?.let { n -> HatimOnay(depo, n) { hatimSayfa = null } }
+    if (mealPaketSor) AlertDialog(onDismissRequest = { mealPaketSor = false },
+        title = { Text(stringResource(R.string.meal_ses_baslik)) },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.meal_ses_yok_metin)); MealSesPaketSatiri(GunduzOkuyucu.takeIf { !r.gece } ?: r)
+        } },
+        confirmButton = { TextButton(onClick = { mealPaketSor = false }) { Text(stringResource(R.string.kapat)) } })
+
+    val sure = veri.sureler[gA.sure - 1]
+    Box(Modifier.fillMaxSize().background(if (mushafModu) r.sayfaZemin else r.zemin)) {
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
+            OkuyucuBaslik(SureAdlari.ad(gA.sure), stringResource(R.string.ok_alt_baslik, sayfaNo, veri.cuzNo(gA.sure, gA.no) ?: 1, veri.hizbNo(gA.sure, gA.no) ?: 1), r,
+                geri = geri, ara = { araAcik = true },
+                temaDegistir = { scope.launch { depo.temaKaydet(if (r.gece) TemaSecimi.ACIK else TemaSecimi.GECE) } },
+                ayarlar = { ayarAcik = true }, basligaDokun = { hatimSayfa = sayfaNo },
+                basligaAciklama = stringResource(R.string.hatim_sayfa_etiket, sayfaNo))
+            if (mushafModu) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth(), beyondViewportPageCount = 1) { p ->
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            MushafSayfasi(veri, veri.sayfalar[p], r, boyut, aktif, kelime?.takeIf { kelimePaneli }) { i, k ->
+                                secili = i; gorunen = i
+                                if (k != null) { kelime = k; kelimeyiCal(k) } else kelime = null
+                                kelimePaneli = false
+                                ayetSayfasi = true
+                            }
+                        }
+                    }
+                }
+            } else {
+                LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = liste, contentPadding = PaddingValues(bottom = 110.dp)) {
+                    itemsIndexed(satirlar, key = { _, s -> when (s) { is Satir.Kartus -> "k${s.sure}"; is Satir.Besmele -> "b${s.sure}"; is Satir.Ayet -> s.i } },
+                        contentType = { _, s -> s::class }) { _, s ->
+                        when (s) {
+                            is Satir.Kartus -> {
+                                val su = veri.sureler[s.sure - 1]
+                                SureKartusu("سورة " + su.arapcaAd, stringResource(R.string.ok_sure_bilgi,
+                                    stringResource(if (su.tur == "Meccan") R.string.mushaf_mekki else R.string.mushaf_medeni), su.ayetSayisi), r,
+                                    Modifier.padding(start = 16.dp, end = 16.dp, top = if (s.sure == 1) 6.dp else 22.dp))
+                            }
+                            is Satir.Besmele -> if (gorunum != OkumaGorunumu.MEAL) Text(s.metin, Modifier.fillMaxWidth().padding(top = 8.dp),
+                                style = TextStyle(fontFamily = MushafYazi, fontSize = 27.sp, lineHeight = 48.sp, color = r.besmele,
+                                    textAlign = TextAlign.Center, textDirection = TextDirection.Rtl)) else Spacer(Modifier.height(8.dp))
+                            is Satir.Ayet -> {
+                                val a = ayetler[s.i]
+                                val kelimeler = remember(a) { kelimeDeseni.findAll(a.arapca).map { it.value }.toList() }
+                                val okunuyor = if (calanIndeks == s.i && (calisiyor || td.ms > 0)) (if (td.faz == TilavetKurallari.Faz.MEAL) 2 else 1) else 0
+                                AyetBlok(r, gorunum, a.sure, a.no, kelimeler, meal?.meal(a.sure, a.no), meal?.grup(a.sure, a.no), boyut, aktif == s.i, okunuyor, td.caliyor,
+                                    "${a.sure}:${a.no}" in yerImleri, kelime?.takeIf { kelimePaneli && it.sure == a.sure && it.ayet == a.no }?.sira,
+                                    sec = { secili = if (secili == s.i) null else s.i; gorunen = s.i },
+                                    kelime = { j -> val k = SeciliKelime(a.sure, a.no, j, kelimeler[j]); secili = s.i; kelime = k; kelimePaneli = true; kelimeyiCal(k) },
+                                    yerImi = { yerImi(s.i) }, kopyala = { kopyala(s.i, pano) }, paylas = { paylas(s.i) })
+                            }
                         }
                     }
                 }
             }
-            if(kelime!=null) {
-                // Harf adları yalnız izinli Elif-Ba listesinden; kelimenin aslı değişmez.
-                val eslesmeler=remember(kelime,harfler){
-                    kelime.metin.mapNotNull{ch->
-                        val ar=if(ch in "ٱأإآ")'ا' else ch
-                        harfler.firstOrNull{it.harf==ar.toString()}?.let{ch to it}
-                    }
-                }
-                val h=remember(eslesmeler){eslesmeler.map{(ch,harf)->KelimeHarf(ch.toString(),harf.ad,harfSesi.varMi(harf))}}
-                val kelimeVar=remember(kelime){harfSesi.kelimeVar(kelime.sure,kelime.ayet,kelime.sira+1,kelime.metin)}
-                val durum=stringResource(when(harfDurum){
-                    1->R.string.elifba_yukleniyor
-                    2->R.string.elifba_baslatildi
-                    3->R.string.elifba_ses_hata
-                    4->if(kelimeOynatiyor)R.string.kelime_sesi_yok else R.string.elifba_ses_yok
-                    else->if(h.any{it.sesHazir})R.string.harfe_dokun else R.string.elifba_ses_yok
-                })
-                KelimeAltSayfasi(kelime.ayet,kelime.metin,null,h,seciliHarf,kelimeVar,durum,
-                    kapat={harfSesi.durdur();secili=null;seciliHarf=null;harfDurum=0},kelimeyiDinle={kelimeyiCal(kelime)},harfiDinle={i->
-                        eslesmeler.getOrNull(i)?.let{(_,harf)->seciliHarf=i;kelimeOynatiyor=false;tilavet.duraklat();harfSesi.cal(harf){harfDurum=it}}
-                    },
-                    modifier=Modifier.align(Alignment.BottomCenter))
-            }
         }
-        val hedefSure=if(tilavetDurum.sure>0)tilavetDurum.sure else sonKonum.sure
-        val hedefAyet=if(tilavetDurum.ayet>0)tilavetDurum.ayet else sonKonum.ayet
-        val tilavetOran=if(tilavetDurum.toplam>0)tilavetDurum.ms.toFloat()/tilavetDurum.toplam else 0f
-        val tilavetHazir=tilavet.kullanilabilir(hedefSure,hedefAyet)
-        val altBaslik=stringResource(when{
-            tilavetDurum.hata->R.string.tilavet_hata
-            tilavetDurum.hazirlaniyor->R.string.elifba_yukleniyor
-            !tilavetHazir->R.string.mushaf_ses_yok
-            else->R.string.tilavet_hafiz
-        })
-        OynaticiCubugu(stringResource(R.string.mushaf_tilavet,hedefAyet),altBaslik,
-            tilavetOran,tilavetDurum.caliyor||tilavetDurum.hazirlaniyor,tilavetHazir,
-            {harfSesi.durdur();if(tilavetDurum.sure>0)tilavet.onceki() else {
-                val no=veri.sureler.take(sonKonum.sure-1).sumOf{it.ayetSayisi}+sonKonum.ayet
-                veri.sayfalar.flatMap{it.ayetler}.getOrNull(no-2)?.let{tilavet.oynat(it.sure,it.no)}
-            }},
-            {harfSesi.durdur();if(tilavetDurum.sure>0)tilavet.degistir() else {
-                val ms=if(tilavetKayit.sure==sonKonum.sure&&tilavetKayit.ayet==sonKonum.ayet)tilavetKayit.ms else 0L
-                tilavet.oynat(sonKonum.sure,sonKonum.ayet,ms)
-            }},
-            {harfSesi.durdur();if(tilavetDurum.sure>0)tilavet.sonraki() else {
-                val no=veri.sureler.take(sonKonum.sure-1).sumOf{it.ayetSayisi}+sonKonum.ayet
-                veri.sayfalar.flatMap{it.ayetler}.getOrNull(no)?.let{tilavet.oynat(it.sure,it.no)}
-            }})
+
+        // Yüzen oynatıcı
+        if (!ayetSayfasi && !kelimePaneli) {
+            val calanSure = if (td.sure > 0) td.sure else gA.sure
+            val adet = veri.sureler[calanSure - 1].ayetSayisi
+            val ayetNo = if (td.sure > 0) td.ayet else gA.no
+            val oran = if (td.sure > 0) ((td.ayet - 1) + (if (td.toplam > 0) td.ms.toFloat() / td.toplam else 0f)) / adet else 0f
+            val ad = when {
+                td.hata && td.mealYok -> stringResource(R.string.meal_ses_yok_kisa)
+                td.hata -> stringResource(R.string.tilavet_hata)
+                td.sure > 0 && td.faz == TilavetKurallari.Faz.MEAL -> stringResource(R.string.meal_ses_okuyan)
+                td.sure > 0 -> td.hafiz.ad
+                gorunum == OkumaGorunumu.MEAL -> stringResource(R.string.meal_ses_okuyan)
+                else -> hafiz.ad
+            }
+            val sag = stringResource(if (mealSesli && gorunum != OkumaGorunumu.MEAL) R.string.ok_ilerleme_meal else R.string.ok_ilerleme, ayetNo, adet)
+            MiniOynatici(r, ad, sag, oran, calisiyor, td.tekrar,
+                oynatDuraklat = {
+                    harfSesi.durdur()
+                    if (td.sure > 0 && !(td.hata && td.mealYok)) tilavet.degistir()
+                    else oynatAyet(aktif ?: gorunen, if (gorunum == OkumaGorunumu.MEAL) OynatmaModu.MEAL else OynatmaModu.TILAVET)
+                },
+                tekrarla = { if (td.sure > 0) tilavet.tekrar() else Toast.makeText(c, R.string.ok_tekrar, Toast.LENGTH_SHORT).show() },
+                sonraki = {
+                    harfSesi.durdur()
+                    if (td.sure > 0) tilavet.sonraki()
+                    else oynatAyet(((aktif ?: gorunen) + 1).coerceAtMost(6235), if (gorunum == OkumaGorunumu.MEAL) OynatmaModu.MEAL else OynatmaModu.TILAVET)
+                },
+                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+        }
+
+        // Mushaf modu: seçili âyetin meali
+        val sec = secili
+        if (ayetSayfasi && sec != null && !kelimePaneli) {
+            val a = ayetler[sec]
+            val g = meal?.grup(a.sure, a.no)
+            AyetAltSayfasi(r, a.no, if (g != null && g.first != g.last) stringResource(R.string.ok_ayet_baslik_grup, SureAdlari.ad(a.sure), g.first, g.last)
+                else stringResource(R.string.ok_ayet_baslik, SureAdlari.ad(a.sure), a.no),
+                stringResource(R.string.ok_meal_kaynak, mealAdi), meal?.meal(a.sure, a.no),
+                kapat = { ayetSayfasi = false },
+                degistir = { ayarAcik = true },
+                ayetiDinle = { oynatAyet(sec, OynatmaModu.TILAVET, tek = true) },
+                mealiDinle = { oynatAyet(sec, OynatmaModu.MEAL, tek = true) },
+                kelimeKelime = {
+                    val k = kelime?.takeIf { it.sure == a.sure && it.ayet == a.no }
+                        ?: kelimeDeseni.find(a.arapca)?.let { SeciliKelime(a.sure, a.no, 0, it.value) }
+                    if (k != null) { kelime = k; kelimePaneli = true }
+                },
+                modifier = Modifier.align(Alignment.BottomCenter))
+        }
+
+        // Kelime ve harf paneli (mevcut kelime/harf sesi özelliği)
+        val k = kelime
+        if (kelimePaneli && k != null) {
+            val harfler = ilk.harfler
+            val eslesmeler = remember(k, harfler) {
+                k.metin.mapNotNull { ch -> val ar = if (ch in "ٱأإآ") 'ا' else ch; harfler.firstOrNull { it.harf == ar.toString() }?.let { ch to it } }
+            }
+            val h = remember(eslesmeler) { eslesmeler.map { (ch, harf) -> KelimeHarf(ch.toString(), harf.ad, harfSesi.varMi(harf)) } }
+            val kelimeVar = remember(k) { harfSesi.kelimeVar(k.sure, k.ayet, k.sira + 1, k.metin) }
+            val durum = stringResource(when (harfDurum) {
+                1 -> R.string.elifba_yukleniyor
+                2 -> R.string.elifba_baslatildi
+                3 -> R.string.elifba_ses_hata
+                4 -> if (kelimeOynatiyor) R.string.kelime_sesi_yok else R.string.elifba_ses_yok
+                else -> if (h.any { it.sesHazir }) R.string.harfe_dokun else R.string.elifba_ses_yok
+            })
+            KelimeAltSayfasi(k.ayet, k.metin, null, h, seciliHarf, kelimeVar, durum,
+                kapat = { harfSesi.durdur(); kelimePaneli = false; seciliHarf = null; harfDurum = 0 },
+                kelimeyiDinle = { kelimeyiCal(k) },
+                harfiDinle = { i -> eslesmeler.getOrNull(i)?.let { (_, harf) -> seciliHarf = i; kelimeOynatiyor = false; tilavet.duraklat(); harfSesi.cal(harf) { harfDurum = it } } },
+                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+        }
+    }
+
+    if (ayarAcik) OkumaAyarSayfasi(r, veri.ayet(1, 1)?.arapca, gorunum, boyut, mealKaynagi, hafiz, mealSesli,
+        kapat = { ayarAcik = false },
+        gorunumSec = { g -> scope.launch { depo.gorunumKaydet(g) } },
+        boyutSec = { b -> scope.launch { depo.mushafYaziBoyutuKaydet(b) } },
+        mealSec = { m -> if (m.hazir) scope.launch { depo.mealKaydet(m) } },
+        hafizSec = { h -> SesAyarlari.hafizKaydet(c, h) },
+        mealSesliSec = { v -> SesAyarlari.mealSesliKaydet(c, v); if (v && !MealSesPaketi.kurulu(c)) MealSesPaketi.yenile(c) })
+    if (araAcik) SureAraSayfasi(r, veri.sureler, kapat = { araAcik = false }) { s, a -> araAcik = false; git(s, a) }
+}
+
+@Composable
+private fun HatimOnay(depo: KaldigimYer, n: Int, kapat: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val hatim by depo.hatim.collectAsState(initial = HatimDurumu())
+    val okundu = n in hatim.okunan
+    AlertDialog(onDismissRequest = kapat,
+        title = { Text(stringResource(R.string.hatim_sayfa_onay, n)) },
+        text = { Text(stringResource(if (okundu) R.string.hatim_sayfa_kaldir_aciklama else R.string.hatim_sayfa_okundu_aciklama)) },
+        confirmButton = { TextButton(onClick = {
+            kapat(); scope.launch { withContext(NonCancellable) { depo.hatimSayfaIsaretle(n, !okundu) } }
+        }) { Text(stringResource(if (okundu) R.string.hatim_isareti_kaldir else R.string.hatim_okundu)) } },
+        dismissButton = { TextButton(onClick = kapat) { Text(stringResource(R.string.kapat)) } })
+}
+
+private data class Parca(val bas: Int, val son: Int, val indeks: Int, val kelime: SeciliKelime?)
+
+/**
+ * MushafSayfa.dc.html: çift altın çerçeve, köşe rozetleri, kartuş, iki yana yaslı Hafs metni, baklava sayfa no.
+ * Kelimeye dokunmak kelimeyi seslendirir ve âyetin meal panelini açar; âyet sonu işaretine dokunmak yalnız âyeti seçer.
+ */
+@Composable
+private fun MushafSayfasi(veri: MushafVerisi, p: KuranSayfa, r: OkuyucuRenkleri, boyut: Int, aktif: Int?, kelime: SeciliKelime?,
+                          sec: (Int, SeciliKelime?) -> Unit) {
+    val ilkA = p.ayetler.first()
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 110.dp)) {
+        Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 8.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("CÜZ ${p.cuz} · HİZB ${veri.hizbNo(ilkA.sure, ilkA.no) ?: 1}", fontFamily = Manrope, fontSize = 11.5.sp,
+                fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp, color = r.sayfaUst)
+            Text(SureAdlari.ad(ilkA.sure).uppercase(trYerel), fontFamily = Manrope, fontSize = 11.5.sp,
+                fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp, color = r.sayfaUst)
+        }
+        Box(Modifier.padding(horizontal = 12.dp).fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().shadow(if (r.gece) 0.dp else 3.dp, RoundedCornerShape(4.dp)).background(r.kagit, RoundedCornerShape(4.dp))
+                .ciftCerceve(Renk.TezhipAltin).padding(10.dp)) {
+                Column(Modifier.fillMaxWidth().border(1.dp, if (r.gece) Renk.AltinYazi else Renk.MushafIcCerceve)
+                    .padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    p.ayetler.groupBy { it.sure }.forEach { (s, liste) ->
+                        val su = veri.sureler[s - 1]
+                        if (liste.first().no == 1) {
+                            SureKartusu("سورة " + su.arapcaAd, null, r, Modifier.padding(horizontal = 4.dp), yukseklik = 56.dp, yazi = 24.sp, yildiz = false)
+                            liste.first().besmele?.takeIf { it.isNotBlank() }?.let {
+                                Text(it, Modifier.fillMaxWidth(), style = TextStyle(fontFamily = MushafYazi, fontSize = boyut.sp, lineHeight = (boyut * 1.9f).sp,
+                                    textDirection = TextDirection.Rtl, textAlign = TextAlign.Center, color = r.arapca))
+                            }
+                        }
+                        SayfaMetni(veri, liste, r, boyut, aktif, kelime, sec)
+                    }
+                    ElmasSayfaNo(p.no, r)
+                }
+            }
+            KoseRozeti(Modifier.align(Alignment.TopStart).offset((-4).dp, (-4).dp))
+            KoseRozeti(Modifier.align(Alignment.TopEnd).offset(4.dp, (-4).dp))
+            KoseRozeti(Modifier.align(Alignment.BottomStart).offset((-4).dp, 4.dp))
+            KoseRozeti(Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp))
+        }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MushafKagit(p:KuranSayfa,veri:MushafVerisi,boyut:Int,secili:SeciliKelime?,kayitli:Boolean,sec:(SeciliKelime)->Unit) {
-    val r=LocalTemaRenkleri.current
-    val kagit=r.kagit
-    val dis=RoundedCornerShape(6.dp)
-    val ic=RoundedCornerShape(3.dp)
-    Column(Modifier.fillMaxWidth().padding(horizontal=12.dp).shadow(6.dp,dis).clip(dis)
-        .background(kagit).border(2.dp,Renk.AltinKoyu,dis).padding(7.dp)) {
-        Column(Modifier.fillMaxWidth().border(1.dp,Renk.MushafIcCerceve,ic)
-            .padding(start=10.dp,end=10.dp,top=12.dp,bottom=14.dp),
-            horizontalAlignment=Alignment.CenterHorizontally) {
-            p.ayetler.groupBy { it.sure }.forEach { (s,ayetler) ->
-                val sure=veri.sureler[s-1]
-                Row(Modifier.fillMaxWidth().background(Renk.YesilKoyu,RoundedCornerShape(30.dp))
-                    .border(1.dp,Renk.AltinKoyu,RoundedCornerShape(30.dp)).padding(horizontal=14.dp,vertical=6.dp),
-                    horizontalArrangement=Arrangement.spacedBy(10.dp,Alignment.CenterHorizontally),
-                    verticalAlignment=Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).rotate(45f).background(Renk.Altin))
-                    Text(sure.arapcaAd,fontFamily=AmiriQuran,fontSize=20.sp,lineHeight=30.sp,color=Renk.AltinAcik,
-                        modifier=Modifier.padding(top=4.dp),textAlign=TextAlign.Center)
-                    Box(Modifier.size(8.dp).rotate(45f).background(Renk.Altin))
+private fun SayfaMetni(veri: MushafVerisi, liste: List<KuranAyet>, r: OkuyucuRenkleri, boyut: Int, aktif: Int?, kelime: SeciliKelime?,
+                       sec: (Int, SeciliKelime?) -> Unit) {
+    val parcalar = remember(liste) { ArrayList<Parca>() }
+    val metin = remember(liste, aktif, kelime, r) {
+        parcalar.clear()
+        buildAnnotatedString {
+            liste.forEach { a ->
+                val i = veri.indeks(a.sure, a.no) ?: return@forEach
+                val vurgu = aktif == i
+                val bas = length
+                if (vurgu) pushStyle(SpanStyle(background = r.seciliAyet))
+                kelimeDeseni.findAll(a.arapca).forEachIndexed { j, m ->
+                    val k = SeciliKelime(a.sure, a.no, j, m.value)
+                    val b = length
+                    if (k == kelime) withStyle(SpanStyle(background = Renk.KelimeSecili, color = Renk.Murekkep)) { append(m.value) } else append(m.value)
+                    parcalar += Parca(b, length, i, k)
+                    append(' ')
                 }
-                Spacer(Modifier.height(6.dp))
-                Text(stringResource(R.string.mushaf_tur_ayet,stringResource(if(sure.tur=="Meccan")R.string.mushaf_mekki else R.string.mushaf_medeni),sure.ayetSayisi),
-                    fontFamily=Manrope,fontSize=11.sp,fontWeight=FontWeight.Bold,color=r.altinMetin,letterSpacing=.66.sp)
-                // Tanzil'in ayrı bismillah niteliği yalnız sûre başlangıcında gösterilir.
-                ayetler.first().besmele?.takeIf { it.isNotEmpty() }?.let {
-                    Text(it,style=TextStyle(fontFamily=MushafYazi,fontSize=boyut.sp,lineHeight=(boyut*1.9f).sp,
-                        textDirection=TextDirection.Rtl,color=r.metin),textAlign=TextAlign.Center)
-                }
-                Spacer(Modifier.height(8.dp))
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(1.dp,Alignment.CenterHorizontally),
-                        verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                        ayetler.forEach { a ->
-                            // Yalnız görünüm için kelime sınırları: kaynak XML ve tam âyet metni korunur.
-                            kelimeDeseni.findAll(a.arapca).forEachIndexed { j,m ->
-                                val k=SeciliKelime(p.no,a.sure,a.no,j,m.value)
-                                Box(Modifier.heightIn(min=44.dp).clip(RoundedCornerShape(8.dp))
-                                    .background(if(k==secili)Renk.KelimeSecili else Color.Transparent)
-                                    .clickable(role=Role.Button){sec(k)}.padding(horizontal=3.dp),contentAlignment=Alignment.Center) {
-                                    Text(m.value,style=TextStyle(fontFamily=MushafYazi,fontSize=boyut.sp,
-                                        lineHeight=(boyut*1.9f).sp,textDirection=TextDirection.Rtl,
-                                        color=if(k==secili)Renk.YesilKoyu else r.metin))
-                                }
-                            }
-                            Box(Modifier.heightIn(min=44.dp).padding(horizontal=3.dp),contentAlignment=Alignment.Center) {
-                                Box(Modifier.size(28.dp).border(1.5.dp,Renk.AltinKoyu,CircleShape)
-                                    .padding(3.dp).border(1.dp,Renk.MushafIcCerceve,CircleShape)
-                                    .semantics { contentDescription="${a.no}. âyetin sonu" },contentAlignment=Alignment.Center) {
-                                    Text(arapRakam(a.no),fontFamily=Amiri,fontSize=15.sp,color=r.altinMetin)
-                                }
-                            }
-                        }
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
+                val b = length
+                withStyle(SpanStyle(color = r.numara)) { append("۝" + arapcaRakam(a.no)) }
+                parcalar += Parca(b, length, i, null)
+                if (vurgu) pop()
+                if (bas >= 0) append(' ')
             }
-            if(kayitli) {
-                Spacer(Modifier.height(2.dp))
-                Row(Modifier.background(Renk.YesilAcik,RoundedCornerShape(20.dp)).padding(horizontal=10.dp,vertical=5.dp),
-                    horizontalArrangement=Arrangement.spacedBy(6.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Icon(ImDolu,null,tint=Renk.Zumrut,modifier=Modifier.size(13.dp))
-                    Text(stringResource(R.string.mushaf_kaydedildi),fontFamily=Manrope,fontSize=11.5.sp,
-                        fontWeight=FontWeight.Bold,color=Renk.Zumrut)
-                }
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(arapRakam(p.no),fontFamily=Amiri,fontSize=14.sp,color=r.altinMetin)
         }
     }
+    var duzen by remember { mutableStateOf<TextLayoutResult?>(null) }
+    Text(metin, Modifier.fillMaxWidth().pointerInput(metin) {
+        detectTapGestures { o ->
+            val d = duzen ?: return@detectTapGestures
+            val off = d.getOffsetForPosition(o)
+            val p = parcalar.firstOrNull { off in it.bas until it.son } ?: parcalar.minByOrNull { minOf(kotlin.math.abs(it.bas - off), kotlin.math.abs(it.son - off)) }
+            if (p != null) sec(p.indeks, p.kelime)
+        }
+    }, style = TextStyle(fontFamily = MushafYazi, fontSize = boyut.sp, lineHeight = (boyut * 2.1f).sp, color = r.arapca,
+        textDirection = TextDirection.Rtl, textAlign = TextAlign.Justify), onTextLayout = { duzen = it })
 }

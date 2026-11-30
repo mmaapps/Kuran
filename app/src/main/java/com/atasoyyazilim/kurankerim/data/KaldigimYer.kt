@@ -18,6 +18,9 @@ private val Context.kaldigimYerDeposu: DataStore<Preferences> by preferencesData
 data class MushafKonumu(val sayfa: Int = 1, val sure: Int = 1, val ayet: Int = 1)
 data class TilavetKonumu(val sure: Int = 1, val ayet: Int = 1, val ms: Long = 0L)
 
+/** Okuyucu görünümü (OkumaAyar.dc.html): klasik sayfa, âyet + meal, yalnız meal. */
+enum class OkumaGorunumu { MUSHAF, AYET_MEAL, MEAL }
+
 /**
  * "Kaldığın yerden devam" (Main.dc.html kartı, Mushaf ekranı ve tilâvet).
  *
@@ -41,6 +44,31 @@ class KaldigimYer(private val context: Context) {
         val tilavetSure = intPreferencesKey("tilavet_sure")
         val tilavetAyet = intPreferencesKey("tilavet_ayet")
         val tilavetMs = longPreferencesKey("tilavet_ms")
+        val gorunum = stringPreferencesKey("okuma_gorunumu")
+        val meal = stringPreferencesKey("meal_kaynagi")
+        val ayetIm = stringSetPreferencesKey("ayet_yer_imleri")
+    }
+
+    val gorunum: Flow<OkumaGorunumu> = context.kaldigimYerDeposu.data.map { p ->
+        runCatching { OkumaGorunumu.valueOf(p[Anahtar.gorunum] ?: "AYET_MEAL") }.getOrDefault(OkumaGorunumu.AYET_MEAL)
+    }
+    suspend fun gorunumKaydet(g: OkumaGorunumu) { context.kaldigimYerDeposu.edit { it[Anahtar.gorunum] = g.name } }
+
+    val meal: Flow<MealKaynagi> = context.kaldigimYerDeposu.data.map { MealKaynagi.bul(it[Anahtar.meal]) }
+    suspend fun mealKaydet(m: MealKaynagi) {
+        require(m.hazir)
+        context.kaldigimYerDeposu.edit { it[Anahtar.meal] = m.kimlik }
+    }
+
+    /** Âyet yer imleri "sûre:âyet" biçiminde. */
+    val ayetYerImleri: Flow<Set<String>> = context.kaldigimYerDeposu.data.map { it[Anahtar.ayetIm] ?: emptySet() }
+    suspend fun ayetYerImiDegistir(sure: Int, ayet: Int) {
+        require(sure in 1..114 && ayet in 1..286)
+        context.kaldigimYerDeposu.edit {
+            val once = it[Anahtar.ayetIm] ?: emptySet()
+            val id = "$sure:$ayet"
+            it[Anahtar.ayetIm] = if (id in once) once - id else once + id
+        }
     }
 
     val tema:Flow<TemaSecimi> = context.kaldigimYerDeposu.data.map { p ->

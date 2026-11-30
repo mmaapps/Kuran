@@ -58,74 +58,46 @@ private fun cizgiIkon(ad: String, vararg yollar: String): ImageVector =
 private data class Sekme(val ekran: Ekran, val etiket: String, val ikon: ImageVector)
 
 private val sekmeler = listOf(
-    Sekme(Ekran.ANA, "Ana Sayfa", cizgiIkon("ana", "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z")),
-    Sekme(
-        Ekran.MUSHAF, "Kur'an",
-        cizgiIkon(
-            "kuran",
-            "M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z",
-            "M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"
-        )
-    ),
-    Sekme(
-        Ekran.VAKITLER, "Vakitler",
-        cizgiIkon("vakitler", "M12 5a8 8 0 1 1 0 16a8 8 0 1 1 0-16z", "M12 9v4l2.5 2", "M9 2h6")
-    ),
-    Sekme(
-        Ekran.HADIS, "Hadis",
-        cizgiIkon(
-            "hadis",
-            "M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7",
-            "M7 4a2 2 0 0 0-2 2v1h4V6a2 2 0 0 0-2-2z",
-            "M7 20a2 2 0 0 1-2-2v-1h4v1a2 2 0 0 1-2 2z"
-        )
-    ),
-    Sekme(
-        Ekran.AYARLAR, "Ayarlar",
-        cizgiIkon(
-            "ayarlar",
-            "M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1",
-            "M15 4a2 2 0 1 1 0 4a2 2 0 1 1 0-4z",
-            "M9 10a2 2 0 1 1 0 4a2 2 0 1 1 0-4z",
-            "M17 16a2 2 0 1 1 0 4a2 2 0 1 1 0-4z"
-        )
-    )
+    Sekme(Ekran.ANA, "Ana sayfa", cizgiIkon("ana", "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z")),
+    Sekme(Ekran.MUSHAF, "Kur'an", cizgiIkon("kuran", "M4 5a2 2 0 0 1 2-2h6v18H6a2 2 0 0 1-2-2z", "M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6")),
+    Sekme(Ekran.VAKITLER, "Vakitler", cizgiIkon("vakitler", "M12 5a8 8 0 1 1 0 16a8 8 0 1 1 0-16z", "M12 9v4l2.5 2", "M9 2h6")),
+    Sekme(Ekran.ILMIHAL, "İlmihal", cizgiIkon("ilmihal", "M5 4h14v16H5z", "M9 8h6M9 12h6M9 16h3"))
 )
 
 /**
- * Alt sekme çubuğu — Main, Hadis, EzanVakti, Ayarlar ekranlarında.
- * Tasarım: 78 dp yükseklik, üstte 1 dp çizgi, 5 sekme, aktif sekme Zümrüt + ExtraBold.
+ * Alt menü — AnaSayfa.dc.html: 4 sekme (Ana sayfa, Kur'an, Vakitler, İlmihal), üstte 1 dp çizgi,
+ * aktif sekme koyu yeşil + ExtraBold. Hadis ve Ayarlar ana sayfadaki bölümlerden açılır.
  */
 @Composable
 fun AltSekmeCubugu(aktif: Ekran, git: (Ekran) -> Unit, modifier: Modifier = Modifier) {
     val r = LocalTemaRenkleri.current
     Column(modifier.fillMaxWidth().background(r.kart)) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(if (r.gece) r.kenar else Renk.Cizgi))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(if (r.gece) r.kenar else Renk.KumKenar))
         Row(
             Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 10.dp),
+                .padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 14.dp),
             horizontalArrangement = Arrangement.SpaceAround
         ) {
             sekmeler.forEach { s ->
                 val secili = s.ekran == aktif
-                val renk = if (secili) r.aktif else r.ikincil
+                val renk = if (secili) (if (r.gece) r.aktif else Renk.Murekkep) else (if (r.gece) r.ikincil else Renk.Kul)
                 Column(
                     Modifier
-                        .widthIn(min = 64.dp)
+                        .widthIn(min = 60.dp)
                         .heightIn(min = 48.dp)
                         .selectable(selected = secili, role = Role.Tab, onClick = { git(s.ekran) }),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Icon(s.ikon, contentDescription = null, tint = renk, modifier = Modifier.size(23.dp))
+                    Icon(s.ikon, contentDescription = null, tint = renk, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.height(3.dp))
                     Text(
                         s.etiket,
                         color = renk,
                         fontFamily = Manrope,
                         fontSize = 11.sp,
-                        fontWeight = if (secili) FontWeight.ExtraBold else FontWeight.Bold
+                        fontWeight = if (secili) FontWeight.ExtraBold else FontWeight.SemiBold
                     )
                 }
             }

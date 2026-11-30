@@ -5,6 +5,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import com.atasoyyazilim.kurankerim.ses.KelimeSesPaketi
 import com.atasoyyazilim.kurankerim.ses.CevrimiciKelimeSesi
 import com.atasoyyazilim.kurankerim.ses.TilavetOynatici
+import com.atasoyyazilim.kurankerim.ses.Hafiz
+import com.atasoyyazilim.kurankerim.ses.MealSesPaketi
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -103,8 +105,37 @@ fun AyarlarEkrani(git:(Ekran)->Unit,guncelleme:()->Unit){
             HazirIcerik(mushaf?.ayet(1,2)?.arapca,harf,ezan,tilavet)
         }
     }
-    if(pencere==1)AlertDialog(onDismissRequest={pencere=0},title={Text(stringResource(R.string.ayar_hafiz))},
-        text={Text(stringResource(R.string.ayar_hafiz_yok))},confirmButton={TextButton(onClick={pencere=0}){Text(stringResource(R.string.kapat))}})
+    val sesRev by SesAyarlari.degisim.collectAsState()
+    val hafiz=remember(sesRev){SesAyarlari.hafiz(c)}
+    val mealSesli=remember(sesRev){SesAyarlari.mealSesli(c)}
+    val mealKaynagi by depo.meal.collectAsState(initial=MealKaynagi.VARSAYILAN)
+    val mealIce=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null)MealSesPaketi.iceAktar(c,uri)}
+    if(pencere==1)AlertDialog(onDismissRequest={pencere=0},title={Text(stringResource(R.string.ayar_hafiz_sec))},text={
+        Column(Modifier.selectableGroup()){
+            Hafiz.entries.forEach{h->
+                Row(Modifier.fillMaxWidth().heightIn(min=52.dp).selectable(hafiz==h,role=Role.RadioButton){SesAyarlari.hafizKaydet(c,h);pencere=0},verticalAlignment=Alignment.CenterVertically){
+                    RadioButton(selected=hafiz==h,onClick=null)
+                    Column(Modifier.padding(start=12.dp)){
+                        Text(h.ad,fontFamily=Manrope,fontWeight=FontWeight.Bold)
+                        Text(stringResource(if(h.mucevved)R.string.hafiz_mucevved else R.string.hafiz_murattal),fontFamily=Manrope,fontSize=12.sp)
+                    }
+                }
+            }
+        }
+    },confirmButton={TextButton(onClick={pencere=0}){Text(stringResource(R.string.kapat))}})
+    if(pencere==4)AlertDialog(onDismissRequest={pencere=0},title={Text(stringResource(R.string.ayar_meal))},text={
+        Column(Modifier.selectableGroup()){
+            MealKaynagi.entries.forEach{m->
+                Row(Modifier.fillMaxWidth().heightIn(min=52.dp).selectable(mealKaynagi==m,enabled=m.hazir,role=Role.RadioButton){scope.launch{depo.mealKaydet(m)};pencere=0},verticalAlignment=Alignment.CenterVertically){
+                    RadioButton(selected=mealKaynagi==m,onClick=null,enabled=m.hazir)
+                    Column(Modifier.padding(start=12.dp)){
+                        Text(stringResource(mealAdi(m)),fontFamily=Manrope,fontWeight=FontWeight.Bold)
+                        Text(stringResource(mealAlt(m)),fontFamily=Manrope,fontSize=12.sp)
+                    }
+                }
+            }
+        }
+    },confirmButton={TextButton(onClick={pencere=0}){Text(stringResource(R.string.kapat))}})
     if(pencere==2)AlertDialog(onDismissRequest={pencere=0},title={Text(stringResource(R.string.ayar_hiz))},text={
         Column{
             SesAyarlari.HIZLAR.forEach{n->
@@ -158,7 +189,21 @@ fun AyarlarEkrani(git:(Ekran)->Unit,guncelleme:()->Unit){
                 }
                 AyarBaslik(R.string.ayar_okuma_ses)
                 AyarKart{
-                    AyarSatir(R.string.ayar_hafiz,stringResource(R.string.tilavet_hafiz)){pencere=1}
+                    AyarSatir(R.string.ayar_hafiz,hafiz.kisaAd){pencere=1}
+                    AyarAyirici()
+                    AyarSatir(R.string.ayar_meal,stringResource(mealAdi(mealKaynagi))){pencere=4}
+                    AyarAyirici()
+                    Column(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                        Row(verticalAlignment=Alignment.CenterVertically){
+                            Column(Modifier.weight(1f)){
+                                Text(stringResource(R.string.meal_ses_baslik),fontFamily=Manrope,fontSize=14.5.sp,fontWeight=FontWeight.Bold,color=r.metin)
+                                Text(stringResource(R.string.meal_ses_ayar_alt),fontFamily=Manrope,fontSize=12.sp,color=r.ikincil)
+                            }
+                            Switch(checked=mealSesli,onCheckedChange={SesAyarlari.mealSesliKaydet(c,it)})
+                        }
+                        Text(stringResource(R.string.ok_ayet_meal_sesli_alt),fontFamily=Manrope,fontSize=12.sp,color=r.ikincil)
+                        MealSesPaketSatiri(okuyucuRenkleri()){mealIce.launch(arrayOf("application/zip","application/octet-stream","application/x-zip-compressed"))}
+                    }
                     AyarAyirici()
                     AyarSatir(R.string.ayar_hiz,String.format(Locale.ROOT,"%.2fx",hiz)){pencere=2}
                     AyarAyirici()
