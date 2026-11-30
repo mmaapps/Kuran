@@ -56,6 +56,15 @@ LL_LETTERS=[
     ["dal","د","08_dal.m4a","Nehaoua","CC BY-SA 4.0"],
     ["vav","و","26_vav.m4a","Spotless Mind1988","CC BY-SA 4.0"],
 ]
+def source_url_matches(url,remote):
+    # API may attach utm_* analytics parameters; download uses our derived,
+    # query-free URL, not the API URL. Keep origin and exact path validation.
+    actual=urllib.parse.urlsplit(url)
+    expected=urllib.parse.urlsplit(BASE+remote)
+    return (actual.scheme==expected.scheme and actual.netloc==expected.netloc
+            and not actual.fragment
+            and urllib.parse.unquote(actual.path)==urllib.parse.unquote(expected.path))
+
 def ll_sources():
     names={}
     catalog=json.loads((ROOT.parent/"content/elifba/harfler.json").read_text(encoding="utf-8"))
@@ -85,7 +94,7 @@ def ll_sources():
         assert len(sha)==40 and all(x in "0123456789abcdef" for x in sha),title
         name=title.removeprefix("File:").replace(" ","_")
         remote=commons_path(name)
-        assert urllib.parse.unquote(info["url"])==BASE+urllib.parse.unquote(remote),(title,info["url"])
+        assert source_url_matches(info["url"],remote),(title,info["url"])
         found.add(title)
         yield label,remote,sha,["harf/"+dest],0.3,5
     assert found==set(names),(set(names)-found)
