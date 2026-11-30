@@ -14,6 +14,23 @@ SOURCES=[
     ("sabah","b/b1/Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm","bc75d5cee271efb67f03d3f35474a9362fce103f",["ezan/sabah.m4a"],120,300),
     ("normal","a/a7/Adhan%2C_Great_Mosque_of_Mecca_-_Jan_21%2C_2013.webm","818becd553dde887095641bd1c86549db44060bc",["ezan/ogle.m4a","ezan/ikindi.m4a","ezan/aksam.m4a","ezan/yatsi.m4a"],120,300),
 ]
+# Wikimedia's original file storage path is derived from the exact file name.
+def commons_path(name):
+    digest=hashlib.md5(name.encode("utf-8")).hexdigest()
+    return digest[0]+"/"+digest[:2]+"/"+name
+
+# Ruaa GHAREEB, CC BY-SA 4.0. Exact original file names checked against Commons.
+# No guessed or ambiguous recordings (e.g. Dalp.wav is inconsistently labeled).
+MORE_LETTERS=[
+    ("te","Taaudio.wav",None,"03_te.m4a"),
+    ("se","Thaaudio.wav","a7e36f7765bdedc831fe474034423b9ae794e509","04_se.m4a"),
+    ("cim","Jeemaudio.wav","469aa015a822e5006377409b786998fede1d31d9","05_cim.m4a"),
+    ("ha","Haaudio.wav","906a01f5196c3888bd835cb0cc1dcbbf41fcf10f","06_ha.m4a"),
+    ("ra","RAAUDIO.wav","c37d647e248a07bf46199a93e5e6b19b395dca4c","10_ra.m4a"),
+    ("sin","Senaudio.wav",None,"12_sin.m4a"),
+]
+SOURCES.extend((label,commons_path(name),sha,["harf/"+dest],0.5,5)
+               for label,name,sha,dest in MORE_LETTERS)
 def probe(path):
     return json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(path)]))
 def audio_duration(path,lo,hi,codec=None):
@@ -47,7 +64,7 @@ def main():
                 dest.write_bytes(data)
                 report.append({"path":"assets/ses/"+name,"seconds":seconds,"sha256":hashlib.sha256(data).hexdigest(),"source_sha256":hashlib.sha256(raw).hexdigest(),"source":BASE+url})
             print(f"{label}: AAC, {seconds:.2f}s, {len(paths)} file(s)")
-    assert len(report)==7
+    assert len(report)==13
     pathlib.Path("gercek-ses-raporu.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
-    print("2 letter recordings and 5 prayer-time audio files prepared")
+    print("8 letter recordings and 5 prayer-time audio files prepared")
 if __name__=="__main__":main()

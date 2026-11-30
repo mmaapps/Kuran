@@ -350,6 +350,7 @@
     <string name="tilavet_durdur">Durdur</string>
     <string name="hk_ezan_kaynak">Malmö ve Mescid-i Haram kayıtları</string>
     <string name="hk_harf_alan">Elif-Ba sesleri</string>
-    <string name="hk_harf_kaynak">Escuela Internacional de Árabe</string>
-    <string name="hk_harf_detay">Elif ve Be harf adları: Eiarabe, Wikimedia Commons, CC BY 4.0. AAC dönüşümü. 26 harf ve mahreç kontrolü bekliyor.</string>
+    <string name="hk_harf_kaynak">Eiarabe ve Ruaa GHAREEB</string>
+    <string name="hk_harf_detay">Elif ve Be: Eiarabe, CC BY 4.0. Te, Se, Cim, Ha, Ra, Sin: Ruaa GHAREEB, CC BY-SA 4.0. Wikimedia Commons, AAC dönüşümü. 20 harf ve uzman dinleme kontrolü bekliyor.</string>
+    <string name="hk_harf_lisans">CC BY / BY-SA 4.0</string>
 </resources>

@@ -11,3 +11,6 @@
 
 ## 30 Kasım 2026 — açık lisanslı kayıtlar
 Derlemede `scripts/gercek_sesleri_hazirla.py` ile hazırlanır. Kaynak ve lisanslar `lisanslar/gercek_ses_kaynaklari.txt` dosyasındadır. Elif, Be ve 5 vakit için 2 ezan kaydı seçildi. Dinleme doğrulaması bekliyor; kalan harfler yok.
+
+## Ek harfler
+Te, Se, Cim, Ha, Ra ve Sin için Ruaa GHAREEB CC BY-SA 4.0 kayıtları hazırlanır. 8 harf hedefi; APK ve dinleme doğrulaması bekliyor. Dönüştürülmüş kayıtlar aynı lisansla sunulur.
